@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proofeed · AI 资讯与应用平台原型</title>
+<meta name="description" content="Proofeed：带证据的 AI 资讯与应用平台原型。核实过的资讯、产品拆解、按需求选型、AI 可见性诊断。">
+<meta property="og:title" content="Proofeed · AI 资讯与应用平台原型">
+<meta property="og:description" content="少一点噪音，多一点判断。每条资讯附来源与证据等级。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M6 16 10.5 7l2.4 4.8L15 9.5l3 6.5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<style>
+/* VOICE: 安静、可信的产品官网；少说话，每句都有用。
+   IDEA: 一份核实过的 AI 晨报：先给结论，细节折叠在“详情”里。
+   PICTURE: 首屏居中大标题 + 三格数据卡 + 两个按钮，下面是会先开口的助理卡片。
+   COLOUR/TYPE: 浅灰白底、白卡细边框、蓝色强调（标题一处渐变）；夜间深蓝灰。系统字体（苹方 / SF）。
+   LAYOUT: 顶栏 logo-导航-工具；内容居中 1180px，标题居中，正文在卡片里左对齐。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f8fa,#0c1018);--card:light-dark(#ffffff,#141a24);--ink:light-dark(#111827,#eef1f6);
+--sub:light-dark(#6b7280,#9aa3b2);--ring:light-dark(rgba(17,24,39,.09),rgba(255,255,255,.09));
+--pri:light-dark(#2563eb,#6ea2ff);--on-pri:light-dark(#ffffff,#0b1220);--tint:light-dark(#eff4ff,#17223a);
+--soft:light-dark(#f2f4f7,#1b2230);--ok:light-dark(#15803d,#6fd39a);--okt:light-dark(#ecfdf3,#132a1f);
+--warn:light-dark(#b45309,#f0bd6a);--warnt:light-dark(#fff7ed,#2d2215);--no:light-dark(#be123c,#f58ba1);--not:light-dark(#fff1f3,#2e1720);
+--vio:light-dark(#6d28d9,#b9a0ff);--viot:light-dark(#f5f3ff,#221a37)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:hover{color:var(--pri)}
+h1,h2,h3,h4{line-height:1.2;text-wrap:balance;margin:0;font-weight:600;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:2px}
+input[type=range],input[type=checkbox]{accent-color:var(--pri)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+
+<style>
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--ring)}
+.bar .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;flex:none}
+.logo small{font-weight:400;color:var(--sub);font-size:12px}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:center}
+.nav a{flex:none;padding:8px 11px;border-radius:999px;font-size:14px;color:var(--sub);min-height:40px;display:flex;align-items:center}
+.nav a[aria-current=page]{color:var(--ink);background:var(--soft);font-weight:600}
+.tools{display:flex;gap:6px;flex:none}
+@media(max-width:900px){.bar .wrap{flex-wrap:wrap;gap:4px 12px;padding-top:8px}.nav{order:3;flex-basis:100%;justify-content:flex-start;margin:0 -4px 4px}.tools{margin-left:auto}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none;min-height:44px;padding:0 20px;border-radius:999px;border:0;box-shadow:0 0 0 1px var(--ring);background:var(--card);cursor:pointer;font-size:15px;font-weight:500;transition:transform .15s,box-shadow .15s}
+.btn:hover{color:inherit;box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 35%,transparent)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--pri);color:var(--on-pri);box-shadow:none}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn.step{width:40px;padding:0}
+.btn.ghost{background:transparent;box-shadow:none;color:var(--sub)}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{min-height:38px;padding:0 15px;border-radius:999px;border:0;background:var(--soft);cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--tint);color:var(--pri);font-weight:600;box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 30%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips.c{justify-content:center}
+.ev{display:inline-block;font-size:12px;line-height:1.5;padding:1px 8px;border-radius:999px;white-space:nowrap;font-weight:500}
+.ev.official{background:var(--tint);color:var(--pri)}.ev.report{background:var(--soft);color:var(--sub)}.ev.vendor{background:var(--warnt);color:var(--warn)}
+.ev.tested{background:var(--okt);color:var(--ok)}.ev.pending{background:var(--not);color:var(--no)}.ev.opinion{background:var(--viot);color:var(--vio)}
+.meta{color:var(--sub);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.card{background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--ring);padding:clamp(18px,2.4vw,26px)}
+.sec{padding:clamp(40px,6vw,80px) 0 0}
+.head{text-align:center;max-width:720px;margin:0 auto 28px}
+.head h1,.head h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em}
+.head p{color:var(--sub);margin:10px 0 0;font-size:17px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.narrow{max-width:820px;margin-left:auto;margin-right:auto}
+label.f{display:block;font-size:13px;color:var(--sub);margin:14px 0 6px}
+.t{width:100%;min-height:44px;padding:10px 14px;border:0;box-shadow:0 0 0 1px var(--ring);border-radius:14px;background:var(--card);font-size:16px}
+textarea.t{min-height:88px;resize:vertical}
+.foot{color:var(--sub);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;max-width:90vw}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none}
+.ico svg{width:20px;height:20px}
+</style>
+<header class="bar"><div class="wrap" id="top"></div></header>
+
+
+<style>
+.hero{text-align:center;padding:clamp(48px,8vw,96px) 0 0;position:relative}
+.hero::before{content:"";position:absolute;inset:-40px 0 auto;height:420px;background:radial-gradient(60% 60% at 50% 30%,color-mix(in srgb,var(--pri) 12%,transparent),transparent 70%);z-index:-1;pointer-events:none}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin:0 0 18px}
+.hero h1{font-size:clamp(40px,7vw,68px);letter-spacing:-.03em;line-height:1.1}
+.grad{background:linear-gradient(90deg,var(--pri),color-mix(in srgb,var(--pri) 55%,#06b6d4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:620px;margin:32px auto 0;background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--ring),0 10px 30px -18px rgba(17,24,39,.25)}
+.stats div{padding:18px 10px}.stats div+div{border-left:1px solid var(--ring)}
+.stats b{display:block;font-size:clamp(22px,3.6vw,32px);letter-spacing:-.02em}.stats b.p{color:var(--pri)}
+.stats small{color:var(--sub);font-size:13px}
+.hero .lead{color:var(--sub);font-size:18px;max-width:560px;margin:24px auto 0}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.brief{max-width:760px;margin:0 auto}
+.brief h3{font-size:20px;text-align:center}
+.brief .q{text-align:center;color:var(--sub);font-size:14px;margin:18px 0 10px}
+.brief ul{margin:12px 0 0;padding-left:20px}.brief li{margin:6px 0}
+.leadcard{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.leadcard{grid-template-columns:minmax(0,1fr)}}
+.leadcard h3{font-size:clamp(22px,3vw,30px);margin:8px 0 10px}
+.mini h4{font-size:16px;margin:6px 0 6px;line-height:1.4}
+.mini p{margin:0;color:var(--sub);font-size:14px}
+.feat h4{font-size:17px;margin:14px 0 4px}.feat p{margin:0;color:var(--sub);font-size:14px}
+.feat:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 35%,transparent)}
+.band{background:var(--tint);border-radius:32px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,48px)}
+</style>
+<main id="view" class="wrap" tabindex="-1"><p class="sec" style="text-align:center;color:var(--sub)">正在加载……</p></main>
+
+
+<style>
+.story h3{font-size:19px;margin:6px 0}
+.story .why{color:var(--sub);margin:0}
+.story ul{margin:10px 0 0;padding-left:20px}
+.more{margin-top:12px;padding-top:12px;border-top:1px solid var(--ring)}
+.denoise{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.denoise div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.denoise div+div{background:var(--tint)}
+.denoise small{display:block;color:var(--sub);font-size:12px}
+@media(max-width:520px){.denoise{grid-template-columns:minmax(0,1fr)}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.src{font-size:13px;color:var(--sub)}.src a{color:var(--pri);margin-right:10px}
+.view{background:var(--soft);border-radius:14px;padding:10px 14px;margin-top:8px}
+.view b{font-size:13px}
+.bar2{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--pri);border-radius:4px}
+.score{display:grid;grid-template-columns:5em minmax(0,1fr) 1.5em;gap:12px;align-items:center;margin:10px 0 2px;font-size:14px}
+.verdict{background:var(--tint);border-radius:16px;padding:14px 18px;margin:14px 0}
+.list>*+*{margin-top:12px}
+</style>
+
+
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.res>div>h3{font-size:16px;text-align:center;margin-bottom:2px}.res>div>p{text-align:center;margin:0 0 10px}
+.app{background:var(--card);border-radius:18px;box-shadow:0 0 0 1px var(--ring);padding:18px}
+.rh{font-size:20px;text-align:center}
+.fold{margin-top:16px;text-align:center}.fold .grid{text-align:left}
+.fold>summary{background:var(--card);box-shadow:0 0 0 1px var(--ring);border-radius:999px;padding:0 18px;color:var(--ink)}
+.fold[open]>summary{color:var(--pri)}
+table.d th:first-child{white-space:nowrap}
+.app h4{font-size:16px}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:12.5px}
+.st span{padding:1px 9px;border-radius:999px;background:var(--soft)}
+.st .ok{background:var(--okt);color:var(--ok)}.st .no{background:var(--not);color:var(--no)}.st .unk{background:var(--warnt);color:var(--warn)}
+table.d{border-collapse:collapse;width:100%}table.d th,table.d td{border-bottom:1px solid var(--ring);padding:10px 12px;text-align:left;vertical-align:top;font-size:14.5px}
+table.d th{font-weight:600;color:var(--sub);font-size:13px}
+table.d td.n,table.d th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.d tr:last-child>*{border-bottom:0}
+.big{font-size:clamp(34px,5vw,48px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.kpis{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;text-align:center;margin:8px 0}
+.kpis small{display:block;color:var(--sub);font-size:13px;margin-top:6px}
+.dlg p{margin:8px 0 0;padding:10px 14px;background:var(--soft);border-radius:14px;font-size:14.5px}
+.dlg p b{display:block;font-size:12.5px;color:var(--pri)}
+.overlay{position:fixed;inset:0;background:color-mix(in srgb,#000 40%,transparent);z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay .card{width:min(760px,100%);max-height:86vh;display:flex;flex-direction:column}
+.overlay pre{flex:1;overflow:auto;background:var(--soft);padding:12px;border-radius:12px;font-size:12.5px;margin:12px 0}
+details summary{cursor:pointer;color:var(--pri);font-size:14px;list-style:none;display:inline-flex;align-items:center;min-height:36px}
+details summary::-webkit-details-marker{display:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ring)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:7.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}}
+footer{margin-top:72px;padding:28px 0 44px;border-top:1px solid var(--ring);text-align:center}
+</style>
+<footer><div class="wrap foot" id="foot"></div></footer>
+</div>
+<div id="layer"></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="workspace.css">
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="vectors.js"></script>
+<script src="decision.js"></script>
+<script src="cross.js"></script>
+<script src="research.js"></script>
+<script src="turns.js"></script>
+<script src="releases.js"></script>
+<!-- LOCAL -->
+<script src="workspace.js"></script>
+<script>
+{
+const D = window.DATA, E = window.Engine, TODAY = D.meta.today;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = (s, el) => (el || document).querySelector(s);
+const KEY = "aijian:";
+const S = {
+  get(k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+};
+const NEWS = Object.fromEntries(D.news.map(n => [n.id, n]));
+const APPS = Object.fromEntries(D.apps.map(a => [a.id, a]));
+const ROLE = Object.fromEntries(D.roles.map(r => [r.id, r.name]));
+const IND = Object.fromEntries(D.inds.map(r => [r.id, r.name]));
+const st = {
+  since: S.get("last", null), open: {}, openApp: {}, tdSel: "t4", newsCat: "全部", newsRole: "全部", mine: false, q: "",
+  pk: { text: "", need: null }, cmp: [], appTask: "全部", peer: S.get("peer", null), peerQ: "", busy: false,
+  geo: S.get("geo", null), geoAns: S.get("geoAns", null)
+};
+S.set("last", TODAY);
+let sample = null, conv = null;
+
+const ROUTES = [["home", "今日"], ["news", "资讯"], ["teardown", "拆解"], ["weekly", "周报"], ["picker", "选型台"], ["apps", "应用库"], ["geo", "AI 可见性"], ["desk", "工作台"], ["wallet", "钱包"], ["match", "对接"], ["about", "评测"]];
+const route = () => { const h = location.hash.slice(1); return ROUTES.some(r => r[0] === h) ? h : "home"; };
+const P = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+const IC = {
+  logo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="var(--pri)"/><path d="M7 15.5 11 7l2.2 4.6L15 9l2.5 6.5" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  news: P + '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+  pick: P + '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>',
+  layers: P + '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
+  report: P + '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+  eye: P + '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  desk: P + '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5h8v2"/></svg>',
+  wallet: P + '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2M3 9h18"/></svg>',
+  link: P + '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  apps: P + '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'
+};
+function toast(t) { const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2400); }
+const evb = k => `<span class="ev ${esc(k)}">${esc(D.ev[k] || k)}</span>`;
+const srcs = arr => (arr || []).length ? `<div class="src">来源 ${arr.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("")}</div>` : "";
+const dateOf = n => esc(n.dateText || n.date);
+const profile = () => S.get("profile", null);
+const head = (t, p, extra) => `<div class="head"><h1>${t}</h1>${p ? `<p>${p}</p>` : ""}${extra || ""}</div>`;
+
+function renderTop() {
+  const r = route(), trad = S.get("trad", false);
+  $("#top").innerHTML = `<a class="logo" href="#home">${IC.logo}${esc(D.meta.name)}</a>
+    <nav class="nav" aria-label="栏目">${ROUTES.map(([id, name]) => `<a href="#${id}" ${id === r ? 'aria-current="page"' : ""}>${esc(name)}</a>`).join("")}</nav>
+    <div class="tools"><button class="btn sm ghost" data-act="trad" aria-pressed="${trad}" title="简繁切换">${trad ? "简" : "繁"}</button><button class="btn sm" data-act="agentview">给 Agent 读</button></div>`;
+  $("#foot").innerHTML = `${esc(D.meta.name)} 是产品原型 · 产品资料为历史快照，采购前请复核 · 钱包及入驻为本机演示 · <a href="#about" style="color:var(--pri)">说明与评测</a>`;
+}
+
+/* ---------- 首页 ---------- */
+function briefHTML() {
+  const p = profile();
+  if (!p || !p.role) {
+    const pr = st.draft || {};
+    const grp = (title, list, key, multi) => `<p class="q">${title}</p><div class="chips c">${list.map(x => {
+      const on = multi ? (pr[key] || []).includes(x.id) : pr[key] === x.id;
+      return `<button class="chip" data-act="draft" data-k="${key}" data-v="${x.id}" data-multi="${multi ? 1 : ""}" aria-pressed="${on}">${esc(x.name)}</button>`;
+    }).join("")}</div>`;
+    return `<div class="card brief"><h3>先认识一下，我好替你挑消息</h3>
+      ${grp("你是做什么的？", D.roles, "role")}${grp("在哪个行业？", D.inds, "ind")}${grp("最近关心什么？", D.interests, "interests", true)}
+      <div class="cta"><button class="btn pri" data-act="saveProfile" ${pr.role ? "" : "disabled"}>好了</button></div></div>`;
+  }
+  const ranked = pf.ranked(p), since = st.since;
+  const fresh = since ? ranked.filter(n => n.date > since && E.newsScore(n, p, TODAY) >= 3) : [];
+  const watch = S.get("watch", []), saved = S.get("saved", []), plans = S.get("plans", {});
+  const todo = saved.filter(id => !plans[id]), done = [];
+  if (fresh.length) done.push(`${fresh.length} 条和你有关的新消息，最要紧的是 <a href="#news" data-act="openNews" data-id="${fresh[0].id}" style="color:var(--pri)">${esc(fresh[0].title.slice(0, 22))}…</a>`);
+  watch.forEach(w => { const h = E.related(D.news, w.q, 5).filter(n => !since || n.date > since); if (h.length) done.push(`你盯的“${esc(w.q)}”有 ${h.length} 条更新`); });
+  if (todo.length) done.push(`收藏的 ${esc(NEWS[todo[0]].title.slice(0, 16))}… 还没变成行动，<a href="#desk" style="color:var(--pri)">拆成三步？</a>`);
+  return `<div class="card brief"><h3>${since ? "欢迎回来" : "你好"}，${esc(ROLE[p.role] || "")}</h3>
+    ${done.length ? `<p class="q">自 ${esc(since)} 以来，我替你看了：</p><ul>${done.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p class="q">${since ? "上次之后没有和你相关的新消息。" : "以后每次打开，我先汇报变化。"}</p>`}
+    <div class="chips c" style="margin-top:16px"><a class="chip" href="#picker">帮我挑工具</a><a class="chip" href="#desk">替我问同行</a><a class="chip" href="#weekly">看制造业周报</a></div>
+    <p class="q" style="margin-bottom:0"><a href="#home" data-act="simulate">演示：假设上次是 12 月 1 日来的</a> · <a href="#home" data-act="resetProfile">重新回答</a></p></div>`;
+}
+
+function renderHome() {
+  const p = profile(), ranked = pf.ranked(p), lead = ranked[0], rest = ranked.slice(1, 7);
+  const debate = NEWS.n04;
+  const feats = [["picker", "pick", "选型台", "多轮调整需求，逐个核对套餐"], ["teardown", "layers", "产品拆解", "一期拆透一个产品"], ["weekly", "report", "制造业周报", "每条附“对工厂意味着什么”"],
+    ["geo", "eye", "AI 可见性", "看 AI 回答里会不会提到你"], ["apps", "apps", "应用库", "评测、展示、开发者入驻"], ["desk", "desk", "工作台", "收藏变行动，Agent 替你问同行"],
+    ["wallet", "wallet", "钱包", "一笔额度，所有 AI 混用"], ["match", "link", "对接", "需求、项目、成果在这里相遇"]];
+  return `<section class="hero">
+      <p class="kicker">${IC.logo}${esc(D.meta.name)}</p>
+      <h1>少一点噪音，<br><span class="grad">多一点判断。</span></h1>
+      <div class="stats"><div><b class="p">${D.news.length} 条</b><small>资讯，均附来源</small></div><div><b>${D.apps.length} 个</b><small>应用，附证据等级</small></div><div><b>4 步</b><small>检索、核版、估价、比较</small></div></div>
+      <p class="lead">按场景读资讯，按条件挑工具。每个推荐都能追溯到产品版本与证据。</p>
+      <div class="cta"><a class="btn pri" href="#picker">帮我挑工具</a><a class="btn" href="#news">看今日资讯 ›</a></div>
+    </section>
+    <section class="sec">${briefHTML()}</section>
+    <section class="sec">${head("今日要闻", p ? "按你的画像排序" : "")}
+      <article class="card leadcard"><div><div class="meta">${evb(lead.ev)}<span>${dateOf(lead)}</span><span>${esc(lead.cat)}</span></div>
+        <h3>${esc(lead.title)}</h3><p style="margin:0">${esc(lead.why)}</p><div class="acts"><a class="btn sm pri" href="#news" data-act="openNews" data-id="${lead.id}">详情</a>${actBtns(lead)}</div></div>
+        <div>${lead.hype ? `<div class="denoise" style="grid-template-columns:minmax(0,1fr)"><div><small>常见标题</small><s>${esc(lead.hype)}</s></div><div><small>核实后</small>${esc(lead.facts[0])}</div></div>` : `<ul style="margin:0;padding-left:20px">${lead.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>`}</div></article>
+      <div class="grid" style="margin-top:16px">${rest.map(n => `<a class="card mini" href="#news" data-act="openNews" data-id="${n.id}"><div class="meta">${evb(n.ev)}<span>${dateOf(n)}</span></div><h4>${esc(n.title)}</h4><p>${esc(n.why)}</p></a>`).join("")}</div>
+    </section>
+    <section class="sec">${head("需要的，都在这里。")}
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))">${feats.map(([r, i, t, d]) => `<a class="card feat" href="#${r}"><span class="ico">${IC[i]}</span><h4>${t}</h4><p>${d}</p></a>`).join("")}</div></section>
+    <section class="sec"><div class="band">${head("观点对撞", esc(debate.title))}
+      <div class="grid">${debate.views.map(v => `<div class="card"><div class="meta">${evb("opinion")}<b style="color:var(--ink)">${esc(v.role)}</b><span>${esc(v.stance)}</span></div><p style="margin:8px 0 0">${esc(v.text)}</p></div>`).join("")}</div>
+      <div class="cta"><a class="btn" href="#news" data-act="openNews" data-id="n04">去投票 ›</a></div></div></section>`;
+}
+function actBtns(n) {
+  const saved = S.get("saved", []).includes(n.id);
+  return `<button class="btn sm" data-act="save" data-id="${n.id}">${saved ? "已收藏" : "收藏"}</button><button class="btn sm" data-act="plan" data-id="${n.id}">用到工作里</button><button class="btn sm" data-act="askPeers" data-id="${n.id}">问同行</button>`;
+}
+
+/* ---------- 资讯 ---------- */
+function storyHTML(n) {
+  const open = st.open[n.id], votes = S.get("votes", {}), mine = S.get("myviews", {})[n.id] || [];
+  const nv = (n.views || []).length + mine.length;
+  return `<article class="card story" id="s-${n.id}"><div class="meta">${evb(n.ev)}<span>${dateOf(n)}</span><span>${esc(n.cat)}</span>${nv ? `<span>${nv} 条观点</span>` : ""}</div>
+    <h3>${esc(n.title)}</h3>${pf.reason(n)}<p class="why">${esc(n.why)}</p>
+    <div class="acts"><button class="btn sm ${open ? "" : "pri"}" data-act="toggle" data-id="${n.id}" aria-expanded="${!!open}">${open ? "收起" : "详情与观点"}</button>${actBtns(n)}</div>${pf.newsActions(n)}
+    ${open ? `<div class="more">
+      ${n.hype ? `<div class="denoise"><div><small>常见标题</small><s>${esc(n.hype)}</s></div><div><small>核实后</small>${esc(n.facts[0])}</div></div>` : ""}
+      <ul>${n.facts.slice(n.hype ? 1 : 0).map(f => `<li>${esc(f)}</li>`).join("")}</ul>${srcs(n.src)}
+      ${(n.views || []).map((v, i) => `<div class="view"><b>${esc(v.role)} · ${esc(v.stance)}</b><div>${esc(v.text)}</div><button class="btn sm ghost" style="padding:0;min-height:30px;color:var(--pri)" data-act="vote" data-id="${n.id}" data-i="${i}">${votes[n.id] === i ? "✓ 你赞同" : "赞同"}</button></div>`).join("")}
+      ${mine.map(t => `<div class="view"><b>你的观点</b><div>${esc(t)}</div></div>`).join("")}
+      <form data-form="myview" data-id="${n.id}" style="margin-top:10px;display:flex;gap:8px"><input class="t" name="t" required placeholder="写下你的观点" aria-label="写下你的观点"><button class="btn">发布</button></form>
+    </div>` : ""}</article>`;
+}
+function renderNews() {
+  const p = profile();
+  let list = st.mine ? pf.ranked(p) : D.news.slice().sort((a, b) => a.date < b.date ? 1 : -1);
+  if (st.newsCat !== "全部") list = list.filter(n => n.cat === st.newsCat);
+  if (st.newsRole !== "全部") list = list.filter(n => n.aud.includes(st.newsRole));
+  if (st.q) list = list.filter(n => (n.title + n.facts.join("") + n.why + (n.tags || []).join("")).toLowerCase().includes(st.q.toLowerCase()));
+  return `<section class="sec">${head("资讯与观点", "根据你的阅读方向，比较规则、语义和混合排序。")}
+    <div class="narrow" style="display:grid;gap:12px;margin-bottom:20px">
+      <div class="chips c" role="group" aria-label="类目">${["全部"].concat(D.cats).map(c => `<button class="chip" data-act="cat" data-v="${esc(c)}" aria-pressed="${st.newsCat === c}">${esc(c)}</button>`).join("")}</div>
+      <div class="chips c" role="group" aria-label="身份">${[{ id: "全部", name: "所有人" }].concat(D.roles).map(r => `<button class="chip" data-act="nrole" data-v="${r.id}" aria-pressed="${st.newsRole === r.id}">${esc(r.name)}</button>`).join("")}</div>
+      <div style="display:flex;gap:8px"><input class="t" type="search" placeholder="搜索" value="${esc(st.q)}" data-input="q" aria-label="搜索"><button class="chip" data-act="mine" aria-pressed="${st.mine}" ${p ? "" : "disabled"} style="flex:none">按我的画像</button></div>
+    </div>
+    <div class="narrow list">${list.length ? list.map(storyHTML).join("") : `<p style="text-align:center;color:var(--sub)">没有符合条件的资讯。</p>`}</div></section>`;
+}
+
+/* ---------- 拆解 ---------- */
+function renderTeardown() {
+  const t = D.teardowns.find(x => x.id === st.tdSel) || D.teardowns[0];
+  const sc = (k, name) => `<div class="score"><span>${name}</span><div class="bar2"><i style="width:${t.scores[k][0] * 20}%"></i></div><b>${t.scores[k][0]}</b></div><div class="src" style="margin-left:6.3em">${esc(t.scores[k][1])}</div>`;
+  return `<section class="sec">${head("产品拆解", "按省力、情绪价值、认知三点打分。")}
+    <div class="chips c" role="tablist" style="margin-bottom:24px">${D.teardowns.map(x => `<button class="chip" role="tab" data-act="td" data-id="${x.id}" aria-pressed="${x.id === t.id}">${esc(x.name)}</button>`).join("")}</div>
+    <article class="narrow" style="max-width:960px">
+      <div style="text-align:center"><div class="meta" style="justify-content:center">${evb(t.ev)}<span>${esc(t.maker)}</span><span>${esc(t.when)}</span></div>
+        <h2 style="font-size:clamp(26px,4vw,36px);margin:10px 0 8px">${esc(t.name)}</h2><p style="color:var(--sub);font-size:17px;margin:0 auto;max-width:620px">${esc(t.one)}</p></div>
+      <div class="grid" style="margin-top:24px">
+        <div class="card"><h4>怎么运作</h4><ul style="padding-left:18px;margin:8px 0 0">${t.how.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="card"><h4>做对了</h4><ul style="padding-left:18px;margin:8px 0 0">${t.good.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="card"><h4>没做到</h4><ul style="padding-left:18px;margin:8px 0 0">${t.gap.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+      <div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+        <div class="card" style="background:var(--tint);box-shadow:none"><div class="meta">${evb("opinion")}<b style="color:var(--ink)">我们的判断</b></div><p style="margin:8px 0 0">${esc(t.lesson)}</p></div>
+        <div class="card">${sc("lazy", "省力")}${sc("emo", "情绪价值")}${sc("cog", "认知")}</div></div>
+      <div style="text-align:center;margin-top:12px">${srcs(t.src)}</div></article></section>`;
+}
+
+/* ---------- 周报 ---------- */
+function renderWeekly() {
+  const w = D.weekly, lead = NEWS[w.lead.news];
+  return `<section class="sec">${head(esc(w.title), `${esc(w.issue)} · ${esc(w.range)}`)}
+    <article class="card narrow"><div class="meta">${evb(lead.ev)}<span>本周头条</span></div><h3 style="font-size:22px;margin:8px 0">${esc(lead.title)}</h3><p style="margin:0">${esc(w.lead.angle)}</p></article>
+    <div class="grid" style="margin-top:16px">${w.items.map(i => { const n = NEWS[i.news]; return `<div class="card mini"><div class="meta">${evb(n.ev)}<span>${dateOf(n)}</span></div><h4>${esc(n.title)}</h4><p style="color:var(--ink)">${esc(i.angle)}</p></div>`; }).join("")}</div>
+    <div class="sec">${head("工具盘点")}<div class="card scroll"><table class="d stack"><thead><tr><th>任务</th><th>产品</th><th>一句话</th></tr></thead><tbody>
+      ${w.tools.map(g => g.ids.map((id, k) => { const a = APPS[id]; return `<tr><td>${k ? "" : esc(D.tasks[g.task])}</td><td><a href="#apps" data-act="appTask" data-v="${g.task}" style="color:var(--pri)">${esc(a.name)}</a></td><td>${esc(a.one)}</td></tr>`; }).join("")).join("")}</tbody></table></div></div>
+    <div class="sec">${head("编辑部实测")}<div class="grid">${w.tested.map(t => `<div class="card"><div class="meta">${evb("tested")}<b style="color:var(--ink)">${esc(APPS[t.id].name)}</b></div><p style="margin:8px 0 0">${esc(t.text)}</p></div>`).join("")}</div>
+      <p style="text-align:center;color:var(--sub);margin-top:20px">下周：${esc(w.next.replace(/^下周计划：/, ""))}</p></div></section>`;
+}
+
+/* ---------- 选型台 ---------- */
+function renderPicker(){return ""}
+/* ---------- 应用库 ---------- */
+function appCard(a) {
+  const tried = S.get("tried", []).includes(a.id), open = st.openApp[a.id];
+  const tag = (k, n) => { const v = (a.a || {})[k]; return v && v[0] === 1 && v[1] !== "pending" ? `<span>${n}</span>` : ""; };
+  return `<article class="card"><div class="meta">${a.poc ? evb("tested") : ""}${a.tasks.map(t => `<span>${esc(D.tasks[t])}</span>`).join(" · ")}</div>
+    <h3 style="font-size:19px;margin:8px 0 2px">${esc(a.name)}</h3><div class="src">${esc(a.maker)}</div>
+    <p style="margin:8px 0">${esc(a.one)}</p>
+    <div class="st">${tag("opensource", "开源")}${tag("private", "可私有化")}${tag("domestic", "国产")}${tag("dingtalk", "钉钉")}${tag("feishu", "飞书")}${tag("wecom", "企业微信")}${tag("hotword", "热词")}${tag("audit", "审计")}</div>
+    ${a.test ? `<div class="verdict" style="background:var(--okt);margin:8px 0;font-size:14px">${esc(a.test)}</div>` : ""}
+    ${open ? `<div class="more"><p style="margin:0;font-size:14.5px">${esc(a.note)}</p>${a.test ? "" : `<p class="src">价格：${esc(a.price[0])} ${evb(a.price[1])}</p>`}<p class="src">适合：${esc(a.fit)}<br>不适合：${esc(a.notfit)}</p>${srcs(a.src)}</div>` : ""}
+    <div class="acts"><button class="btn sm" data-act="appOpen" data-id="${a.id}" aria-expanded="${!!open}">${open ? "收起" : "详情"}</button><button class="btn sm" data-act="tried" data-id="${a.id}" aria-pressed="${tried}">${tried ? "✓ 用过" : "我用过"}</button><button class="btn sm" data-act="cmp" data-id="${a.id}">${st.cmp.includes(a.id) ? "移出对比" : "对比"}</button></div></article>`;
+}
+function renderApps() {
+  const subs = S.get("subs", []), tasks = ["全部"].concat(Object.keys(D.tasks).filter(k => k !== "geo"));
+  const list = D.apps.filter(a => st.appTask === "全部" || a.tasks.includes(st.appTask==="hours"?"quote":st.appTask));
+  return `<section class="sec">${head("应用库", "展示、评测与分发。每个属性都标了证据等级。")}
+    <div class="chips c" style="margin-bottom:24px">${tasks.map(t => `<button class="chip" data-act="appTask" data-v="${t}" aria-pressed="${st.appTask === t}">${esc(t === "全部" ? "全部" : D.tasks[t])}</button>`).join("")}</div>
+    ${st.appTask==="hours"?'<p class="pf-caution">以下为邻近的报价产品，独立工时能力待核验。</p>':""}<div class="grid">${list.map(appCard).join("")}</div>
+    ${st.cmp.length ? `<div class="cta"><a class="btn" href="#picker">查看对比 · ${st.cmp.length} ›</a></div>` : ""}</section>
+  <section class="sec" id="onboard">${head("开发者入驻", "提交本机评测卡，核对材料并记录试用后可进入本机试用区。")}
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))">
+      <form class="card" data-form="sub">
+        <label class="f" for="sb-n">应用名</label><input class="t" id="sb-n" name="name" required>
+        <label class="f" for="sb-o">一句话</label><input class="t" id="sb-o" name="one" required>
+        <label class="f" for="sb-t">任务</label><select class="t" id="sb-t" name="task">${Object.keys(D.tasks).filter(k => k !== "geo").map(k => `<option value="${k}">${esc(D.tasks[k])}</option>`).join("")}</select>
+        <label class="f">声称支持</label><div class="chips">${Object.keys(D.cons).map(c => `<label class="chip"><input type="checkbox" name="c" value="${c}">${esc(D.cons[c])}</label>`).join("")}</div>
+        <label class="f" for="sb-l">试用链接</label><input required pattern="https://.+" class="t" id="sb-l" name="link" type="url" placeholder="https://">
+        <label class="f" for="sb-e">效果证明</label><textarea required class="t" id="sb-e" name="evi" placeholder="评测方法、样本量、案例"></textarea>
+        <div class="cta"><button class="btn pri">生成本机评测卡</button></div></form>
+      <div class="list">${subs.length ? subs.slice().reverse().map(s => `<article class="card"><div class="meta">${s.stage==="live"?"本机已复核":evb("pending")}<span>${esc(D.tasks[s.task])}</span><span>${esc(s.date)}</span></div>
+        <h3 style="font-size:18px;margin:8px 0 4px">${esc(s.name)}</h3><p style="margin:0">${esc(s.one)}</p>
+        <div class="st">${(s.c || []).map(c => `<span class="unk">? ${esc(D.cons[c])}</span>`).join("")}</div>
+        ${pf.reviewCard(s)}
+        <div class="acts">${/^https:\/\//.test(s.link || "") ? `<a class="btn sm ghost" style="color:var(--pri)" href="${esc(s.link)}" target="_blank" rel="noopener">试用链接 ›</a>` : ""}<button class="btn sm" data-act="delSub" data-id="${esc(s.id)}">删除</button></div></article>`).join("")
+        : `<div class="card" style="text-align:center;color:var(--sub)">提交后，评测卡出现在这里。</div>`}</div></div></section>`;
+}
+
+/* ---------- AI 可见性 ---------- */
+function geoProfile() { return st.geo || D.geoSample; }
+function geoAnswers() {
+  if (st.geoAns) return st.geoAns;
+  if (!st.geo) { const a = D.geoSample.answers; return { 0: a[0].text, 1: a[1].text, 6: a[2].text }; }
+  return {};
+}
+function renderGeo() {
+  const p = geoProfile(), qs = E.geoQuestions(p), ans = geoAnswers();
+  const results = qs.map((q, i) => ans[i] ? { kind: q.kind, s: E.scoreAnswer(ans[i], p) } : null).filter(Boolean);
+  const sum = results.length ? E.geoSummary(results, p) : null;
+  return `<section class="sec">${head("AI 可见性诊断", "采购方先问 AI。看看回答里会不会提到你。")}
+    ${!st.geo ? `<p class="src" style="text-align:center;margin-top:-12px">当前是虚构示例“恒岳精工”</p>` : ""}
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))">
+      <form class="card" data-form="geo">
+        <label class="f" for="g-c">企业名称</label><input class="t" id="g-c" name="company" value="${esc(p.company)}" required>
+        <label class="f" for="g-a">别名（中英文，逗号分隔）</label><input class="t" id="g-a" name="aliases" value="${esc(p.aliases)}">
+        <label class="f" for="g-k">品类</label><input class="t" id="g-k" name="category" value="${esc(p.category)}" required>
+        <label class="f" for="g-e">品类英文</label><input class="t" id="g-e" name="categoryEn" value="${esc(p.categoryEn)}">
+        <label class="f" for="g-f">希望 AI 说出的关键事实（每行一个）</label><textarea class="t" id="g-f" name="facts">${esc(p.facts)}</textarea>
+        <div class="cta"><button class="btn pri">生成问题</button><button type="button" class="btn" data-act="geoSample">载入示例</button></div></form>
+      ${sum ? `<div class="card" style="text-align:center"><p class="src" style="margin:0">已作答 ${results.length}/${qs.length}</p>
+        <div class="kpis" style="margin:18px 0"><div><span class="big" style="color:var(--pri)">${sum.score}</span><small>综合分</small></div><div><span class="big">${sum.recHit}/${sum.recN}</span><small>推荐类提到你</small></div><div><span class="big">${sum.factCov}%</span><small>事实覆盖</small></div></div>
+        <ol style="text-align:left;margin:0;padding-left:20px">${sum.advice.map(a => `<li>${esc(a)}</li>`).join("")}</ol>
+        <details style="text-align:left;margin-top:8px"><summary>评分规则</summary><p class="src" style="margin:4px 0 0">提到 40 + 排名 25 + 事实 25 + 来源 10。只能判断“说没说”，判断不了“说得对不对”${!st.geo ? "：示例问题 7 把公司说成做注塑模具，仍得了不低的分" : ""}，错误描述要人工看。</p></details></div>`
+        : `<div class="card" style="text-align:center;color:var(--sub);display:flex;align-items:center;justify-content:center">把 AI 的回答贴到下面，结果显示在这里。</div>`}
+    </div>
+    <div class="sec">${head("8 个采购方会问的问题", sample ? "贴入任意 AI 的回答，或让 Claude 现场回答。" : "贴入 ChatGPT、Kimi、DeepSeek 等 AI 的回答。")}
+      <div class="narrow list">${qs.map((q, i) => { const s = ans[i] ? E.scoreAnswer(ans[i], p) : null; return `<div class="card"><div class="meta"><span>${esc(q.kind)}类</span>${s ? `<b style="color:var(--pri)">${s.score} 分</b><span>${s.mentioned ? (s.rank ? `提到 · 第 ${s.rank}` : "提到") : "没提到"}</span><span>事实 ${s.factHits.length}/${s.facts.length}</span>` : ""}</div>
+        <h4 style="font-size:16px;margin:6px 0 10px">${esc(q.q)}</h4>
+        <textarea class="t" style="min-height:72px" data-input="geoAns" data-i="${i}" placeholder="贴入回答" aria-label="问题 ${i + 1} 的回答">${esc(ans[i] || "")}</textarea>
+        ${sample ? `<div class="acts"><button class="btn sm" data-act="geoLive" data-i="${i}">让 Claude 回答</button></div>` : ""}</div>`; }).join("")}</div></div></section>`;
+}
+
+/* ---------- 工作台 ---------- */
+function planHTML(id) {
+  const plan = S.get("plans", {})[id]; if (!plan) return "";
+  return `<ol style="margin:10px 0 0;padding-left:20px">${plan.steps.map(s => `<li><b style="font-weight:600">${esc(s.do)}</b>${s.why ? `<div class="src">${esc(s.why)}</div>` : ""}</li>`).join("")}</ol>${plan.check ? `<p class="src">做成的标准：${esc(plan.check)}</p>` : ""}`;
+}
+function renderDesk() {
+  const p = profile() || {}, saved = S.get("saved", []), watch = S.get("watch", []), tried = S.get("tried", []), peer = st.peer;
+  return `<section class="sec">${head("工作台", "收藏变行动，让 Agent 替你盯、替你问。")}
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+      <div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="ico">${IC.desk}</span><h3 style="font-size:18px">替我问同行</h3></div>
+        <form data-form="peer" style="margin-top:14px"><textarea class="t" name="q" aria-label="你的问题" placeholder="例如：做自媒体的同行怎么看 Muse 的“空间”？">${esc(st.peerQ)}</textarea>
+          <div class="acts"><button class="btn pri" ${st.busy ? "disabled" : ""}>${st.busy ? "正在问……" : "去问"}</button></div></form>
+        <p class="src" style="margin:10px 0 0">四位模拟同行：${D.personas.map(x => esc(x.name)).join("、")}${sample ? "（由 Claude 扮演）" : ""}</p>
+        ${peer ? `<div class="dlg">${peer.exchanges.filter((x, i, a) => a.findIndex(y => y.text === x.text) === i).map(x => `<p><b>${esc(x.from)}</b>${esc(x.text)}</p>`).join("")}</div>
+          <div class="verdict"><b style="font-weight:600">结论</b><div>${esc(peer.summary)}</div>${peer.disagree ? `<div class="src">分歧：${esc(peer.disagree)}</div>` : ""}${(peer.next || []).length ? `<ol style="margin:6px 0 0;padding-left:18px">${peer.next.map(n => `<li>${esc(n)}</li>`).join("")}</ol>` : ""}</div>` : ""}</div>
+      <div class="list">
+        <div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="ico">${IC.eye}</span><h3 style="font-size:18px">盯住的事</h3></div>
+          <form data-form="watch" style="display:flex;gap:8px;margin-top:14px"><input class="t" name="q" placeholder="例如：开源知识库" required aria-label="关键词"><button class="btn">添加</button></form>
+          ${watch.map((w, i) => { const h = E.related(D.news, w.q, 5); return `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--ring)"><b style="font-weight:600">${esc(w.q)}</b> <span class="src">· ${h.length} 条</span>
+            ${h.slice(0, 2).map(n => `<div class="src"><a href="#news" data-act="openNews" data-id="${n.id}">${esc(n.title.slice(0, 30))}…</a></div>`).join("")}<button class="btn sm ghost" style="padding:0" data-act="delWatch" data-i="${i}">不再盯</button></div>`; }).join("")}</div>
+        <div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="ico">${IC.apps}</span><h3 style="font-size:18px">我的画像</h3></div>
+          <p style="margin:12px 0 4px">${p.role ? `${esc(ROLE[p.role])} · ${esc(IND[p.ind] || "")}` : "还没设置"}</p>
+          <p class="src" style="margin:0">用过：${tried.length ? tried.map(id => esc((APPS[id] || {}).name)).join("、") : "暂无"} · <a href="#home" data-act="resetProfile">重新设置</a></p></div>
+      </div></div>
+    <div class="sec">${head(`收藏 · ${saved.length}`)}
+      <div class="narrow list">${saved.length ? saved.map(id => { const n = NEWS[id]; return `<div class="card"><div class="meta">${evb(n.ev)}<span>${dateOf(n)}</span></div><h4 style="font-size:17px;margin:6px 0 0">${esc(n.title)}</h4>
+        ${planHTML(id)}<div class="acts">${planHTML(id) ? "" : `<button class="btn sm pri" data-act="plan" data-id="${id}">拆成三步</button>`}<button class="btn sm" data-act="save" data-id="${id}">取消收藏</button></div></div>`; }).join("")
+        : `<p style="text-align:center;color:var(--sub)">在资讯里点“收藏”。</p>`}</div></div></section>`;
+}
+
+/* ---------- 钱包 ---------- */
+function renderWallet() {
+  const W = D.wallet, events = S.get("wallet", []), fee = S.get("fee", W.fee), r = E.settle(W.services, events, W.credit, fee);
+  const pct = Math.max(0, Math.min(100, r.used / W.credit * 100)), f2 = x => x.toFixed(2);
+  return `<section class="sec">${head("一笔额度，所有 AI 混用", "按各应用标价和你的用量分账。", `<p style="margin-top:12px">${evb("pending")} <span class="src">示意价格，不扣费</span></p>`)}
+    <div class="narrow" style="max-width:680px">
+      <div class="card" style="text-align:center"><span class="big">$${f2(Math.max(0, r.left))}</span><p class="src">剩余 · 共 $${W.credit}</p>
+        <div class="bar2" style="height:10px;margin:8px 0 18px"><i style="width:${pct}%"></i></div>
+        ${r.left < 0 ? `<p style="color:var(--no);margin:0 0 10px">超出 $${f2(-r.left)}</p>` : ""}
+        <div class="kpis"><div><span class="big" style="font-size:28px">$${f2(r.used)}</span><small>共享额度花费</small></div><div><span class="big" style="font-size:28px;color:var(--sub)">$${f2(r.separate)}</span><small>分开订阅估算</small></div></div>
+        <label class="f" for="fee" style="text-align:left">平台服务费 ${Math.round(fee * 100)}%</label><input id="fee" type="range" min="0" max="30" step="1" value="${Math.round(fee * 100)}" data-input="fee" style="width:100%">
+        <div class="cta"><button class="btn" data-act="wMonth">填入典型月用量</button><button class="btn ghost" data-act="wReset">清空</button></div></div></div>
+      <div class="card scroll" style="margin-top:16px"><table class="d stack"><thead><tr><th>服务</th><th class="n">用量</th><th class="n">花费</th><th class="n">应用方</th><th class="n">平台</th><th></th></tr></thead><tbody>
+        ${r.rows.map(x => `<tr><td>${esc(x.name)}<div class="src">$${f2(W.services.find(s => s.id === x.id).price)} / ${esc(x.unit.replace(/^每/, ""))}</div></td><td class="n">${x.qty}</td><td class="n">$${f2(x.cost)}</td><td class="n">$${f2(x.toApp)}</td><td class="n">$${f2(x.toPlatform)}</td>
+          <td class="n"><button class="btn sm step" data-act="wAdd" data-id="${x.id}" data-q="1" aria-label="${esc(x.name)} 加 1">＋</button> <button class="btn sm step" data-act="wAdd" data-id="${x.id}" data-q="-1" aria-label="${esc(x.name)} 减 1" ${x.qty ? "" : "disabled"}>－</button></td></tr>`).join("")}
+        <tr><td><b>合计</b></td><td></td><td class="n"><b>$${f2(r.used)}</b></td><td class="n"><b>$${f2(r.apps)}</b></td><td class="n"><b>$${f2(r.platform)}</b></td><td></td></tr></tbody></table></div>
+    <details class="narrow" style="margin-top:20px;text-align:center"><summary>分账规则与上线前提</summary><div class="card" style="text-align:left;margin-top:8px"><ul style="margin:0;padding-left:20px">
+      <li>花费 = 单价 × 用量；平台留服务费，其余归应用方。</li><li>分开订阅估算：每个用到的服务取订阅价与实际花费中较高者相加。</li>
+      <li>上线前需逐家拿到模型厂商的转售授权；部分厂商限制中资控股实体；Poe 已有类似模式。</li></ul></div></details></section>`;
+}
+
+/* ---------- 对接 ---------- */
+function renderMatch() {
+  const needs = S.get("needs", []), follows = S.get("follows", []), results = S.get("results", []);
+  const projects = D.apps.filter(a => a.poc).concat(S.get("subs", []).map(s => ({ id: s.id, name: s.name, one: s.one, user: true })));
+  const seeded = D.news.filter(n => n.cat === "成果");
+  return `<section class="sec">${head("对接", "需求、项目、成果，在这里相遇。")}
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))">
+      <form class="card" data-form="need"><div style="display:flex;gap:12px;align-items:center"><span class="ico">${IC.link}</span><h3 style="font-size:18px">企业发布需求</h3></div>
+        <label class="f" for="nd-i">行业</label><select class="t" id="nd-i" name="ind">${D.inds.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>
+        <label class="f" for="nd-t">需求备注</label><textarea class="t" id="nd-t" name="text" required placeholder="例如：报价靠 Excel 手工算，想线上化、能审核">${esc(st.pk.text)}</textarea>
+        ${pf.needBanner()}
+        <label class="chip" style="margin-top:12px"><input type="checkbox" name="fde">需要驻场工程师</label>
+        <div class="cta"><button class="btn pri">保存本机需求单</button></div></form>
+      <div class="list">${needs.length ? needs.slice().reverse().map(n => `<article class="card"><div class="meta"><b style="color:var(--ink)">${esc(n.id)}</b><span>${esc(IND[n.ind] || "")}</span><span>本机草稿</span></div>
+          <p style="margin:6px 0">${esc(n.text)}</p><div class="st">${n.cons.map(c => `<span>${esc(D.cons[c])}</span>`).join("")}${n.fde ? "<span>驻场</span>" : ""}</div>
+          <p class="src" style="margin:0">匹配：${n.rec.length ? n.rec.map(id => esc(APPS[id]?.name||id)).join("、") : "暂无全部核实的产品"}${n.ver.length ? ` · 待核实 ${n.ver.length} 个` : ""}</p>
+          ${pf.extra(n)} <button class="btn sm ghost" style="padding:0" data-act="delNeed" data-id="${esc(n.id)}">删除</button></article>`).join("")
+        : `<div class="card" style="text-align:center;color:var(--sub)">发布后自动匹配产品。</div>`}</div></div>
+    <div class="sec">${head("项目与投资", "", `<p style="margin-top:8px">${evb("pending")} <span class="src">示意，关注只存在本地</span></p>`)}
+      <div class="grid">${projects.map(a => `<article class="card"><div class="meta">${a.user ? evb("pending") : evb("tested")}<span>原型 · 找试点客户与早期资金</span></div><h3 style="font-size:18px;margin:8px 0 4px">${esc(a.name)}</h3><p style="margin:0;font-size:14.5px">${esc(a.one)}</p>
+        <div class="acts"><button class="btn sm" data-act="follow" data-id="${esc(a.id)}" aria-pressed="${follows.includes(a.id)}">${follows.includes(a.id) ? "✓ 已关注" : "关注"}</button></div></article>`).join("")}</div></div>
+    <div class="sec">${head("成果发布")}
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))">
+        <form class="card" data-form="result"><label class="f" for="rs-t">成果名称</label><input class="t" id="rs-t" name="title" required>
+          <label class="f" for="rs-o">机构</label><input class="t" id="rs-o" name="org" required>
+          <label class="f" for="rs-s">解决什么问题</label><input class="t" id="rs-s" name="one" required>
+          <label class="f" for="rs-l">链接</label><input class="t" id="rs-l" name="link" type="url" placeholder="https://">
+          <div class="cta"><button class="btn pri">提交审核</button></div></form>
+        <div class="list">${results.slice().reverse().map(r => `<div class="card"><div class="meta">${evb("pending")}<span>${esc(r.org)}</span></div><h4 style="margin:6px 0 2px">${esc(r.title)}</h4><p class="src" style="margin:0">${esc(r.one)}</p></div>`).join("")}
+          ${seeded.map(n => `<div class="card"><div class="meta">${evb(n.ev)}<span>${dateOf(n)}</span></div><h4 style="margin:6px 0 2px;font-size:15.5px">${esc(n.title)}</h4>${srcs(n.src.slice(0, 1))}</div>`).join("")}</div></div></div></section>`;
+}
+
+/* ---------- 说明 ---------- */
+function renderAbout() {
+  const where = Object.fromEntries(ROUTES), cnt = s => D.features.filter(f => f.status === s).length;
+  return `<section class="sec">${head("这是什么", "顾问会谈里的平台构想，逐条做成了可交互原型。")}
+    <div class="stats" style="margin-top:0"><div><b class="p">${cnt("已做")}</b><small>项已做</small></div><div><b>${cnt("演示")}</b><small>项演示</small></div><div><b>${cnt("仅说明")}</b><small>项仅说明</small></div></div>
+    <div class="card scroll" style="margin-top:24px"><table class="d stack"><thead><tr><th>功能</th><th>会谈出处</th><th>位置</th><th>状态</th></tr></thead><tbody>
+      ${D.features.map(f => `<tr><td>${esc(f.name)}</td><td style="white-space:nowrap">${esc(f.ts)}</td><td><a href="#${f.where}" style="color:var(--pri)">${esc(where[f.where])}</a></td><td>${esc(f.status)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="sec">${head("产品哲学怎么落地")}<div class="grid">
+      <div class="card"><h4>省力</h4><p class="src" style="margin:6px 0 0">助理先开口、先汇报；一句话出选型结果。</p></div>
+      <div class="card"><h4>情绪价值</h4><p class="src" style="margin:6px 0 0">观点能投票、能写；收藏变成看得见的行动。</p></div>
+      <div class="card"><h4>认知</h4><p class="src" style="margin:6px 0 0">夸张标题与核实说法并排；拆解给判断。</p></div></div>
+      <p style="text-align:center;color:var(--sub);margin-top:20px">北极星：每周“带着问题来、完成一次行动”的用户数</p></div>
+    <div class="sec">${head("数据说明")}<div class="card narrow"><ul style="margin:0;padding-left:20px">
+      <li>资讯与产品信息来自公开资料，用自己的话概括，原文看来源。</li>
+      <li>钱包价格、投资项目板、示例企业、同行 Agent 身份为演示。</li>
+      <li>画像、收藏、观点、需求单只存在这台浏览器。</li>
+      <li>生态共建属于股权安排，原型只做说明。</li></ul>
+      <div class="meta" style="margin-top:12px">证据等级 ${Object.keys(D.ev).map(evb).join(" ")}</div></div></div></section>`;
+}
+
+/* ---------- Agent 视图 ---------- */
+function agentData() {
+  const r = route(), base = { site: D.meta.name, page: r, date: TODAY, note: "结构化内容，供 AI 读取；ev 为证据等级" };
+  const n = x => ({ id: x.id, date: x.date, category: x.cat, title: x.title, facts: x.facts, why: x.why, ev: x.ev, sources: x.src.map(s => ({ name: s[0], url: s[1] })) });
+  if (r === "home" || r === "news") return Object.assign(base, { items: pf.ranked(profile()).map(n) });
+  if (r === "teardown") return Object.assign(base, { teardowns: D.teardowns });
+  if (r === "weekly") return Object.assign(base, { weekly: D.weekly });
+  if (r === "picker") return Object.assign(base,pf.agent());
+  if (r === "apps") return Object.assign(base, { apps: D.apps.map(a => ({ id: a.id, name: a.name, maker: a.maker, tasks: a.tasks, attributes: a.a, price: a.price, test: a.test || null, sources: a.src })) });
+  if (r === "geo") return Object.assign(base, { questions: E.geoQuestions(geoProfile()) });
+  if (r === "about") return Object.assign(base, { features: D.features });
+  return Object.assign(base, { routes: ROUTES.map(x => ({ id: x[0], name: x[1] })) });
+}
+function showAgentView() {
+  $("#layer").innerHTML = `<div class="overlay" data-act="closeLayer"><div class="card" role="dialog" aria-modal="true" aria-label="给 Agent 读">
+    <h3 style="font-size:19px">给 Agent 读</h3><p class="src" style="margin:4px 0 0">当前页面的结构化数据，其他 AI 读这个更准。</p>
+    <pre id="agentJson">${esc(JSON.stringify(agentData(), null, 2))}</pre><div class="acts" style="justify-content:flex-end"><button class="btn" data-act="closeLayer">关闭</button><button class="btn pri" data-act="copyAgent">复制</button></div></div></div>`;
+}
+
+/* ---------- 繁体 ---------- */
+function loadConv() {
+  if (conv) return Promise.resolve(conv);
+  return new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js";
+    s.onload = () => { try { conv = window.OpenCC.Converter({ from: "cn", to: "tw" }); ok(conv); } catch (e) { no(e); } };
+    s.onerror = no; document.head.appendChild(s);
+  });
+}
+function toTrad(root) {
+  if (!conv) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: t => /^(SCRIPT|STYLE|TEXTAREA|PRE)$/.test(t.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  list.forEach(t => { if (/[一-鿿]/.test(t.nodeValue)) t.nodeValue = conv(t.nodeValue); });
+  root.querySelectorAll("[placeholder]").forEach(el => el.placeholder = conv(el.placeholder));
+}
+
+/* ---------- 渲染 ---------- */
+const VIEWS = { home: renderHome, news: renderNews, teardown: renderTeardown, weekly: renderWeekly, picker: renderPicker, apps: renderApps, geo: renderGeo, desk: renderDesk, wallet: renderWallet, match: renderMatch, about: renderAbout };
+function render(keep) {
+  document.querySelector('.pf-jump')?.remove(); const y = window.scrollY; renderTop();
+  if(pf?.state?.pilot&&route()!=='about')document.getElementById('top').insertAdjacentHTML('afterend','<a class="pf-jump" href="#about">试用中 · 返回评测记录 →</a>');
+  try { $("#view").innerHTML = VIEWS[route()](); } catch (e) { $("#view").innerHTML = `<p class="sec" style="text-align:center">这一页出了点问题：${esc(e.message)}。<a href="#home" style="color:var(--pri)">回首页</a></p>`; }
+  if (S.get("trad", false)) { if (conv) toTrad($("#app")); else loadConv().then(() => toTrad($("#app"))).catch(() => toast("繁体转换没加载成功")); }
+  if (keep) window.scrollTo(0, y);
+  else if(route()==='about'&&pf?.state?.pilot)requestAnimationFrame(()=>document.querySelector('#pf-pilot')?.scrollIntoView());
+  const selected=document.querySelector('.nav [aria-current="page"]');if(selected){const nav=selected.parentElement;nav.scrollLeft+=selected.getBoundingClientRect().left-nav.getBoundingClientRect().left-nav.clientWidth/2+selected.clientWidth/2;}
+}
+
+/* ---------- Claude ---------- */
+async function askClaude(prompt, json) {
+  if (!sample) throw new Error("not_available");
+  return json ? await sample.json(prompt, { modelTier: "quick" }) : (await sample(prompt, { modelTier: "quick" })).text;
+}
+function claudeErr(e) {
+  if (e && e.code === "not_granted") { sample = null; toast("未获授权使用 Claude，已改用规则版"); }
+  else if (e && e.code === "rate_limited") toast("请求太频繁，稍后再试");
+  else toast("Claude 暂时没有回应，已改用规则版");
+}
+async function makePlan(id) {
+  const n = NEWS[id], p = profile() || {};
+  let plan = { steps: [{ do: "读原文，核对关键事实", why: "来源：" + n.src.map(s => s[0]).join("、") }, { do: "对照自己的场景，定一个能试的小任务", why: n.why }, { do: "一周内用自己的数据试一轮", why: "效果好再扩大，不好就换任务" }], check: "一周后能说清值不值得继续投入", mode: "rule" };
+  if (sample) {
+    try {
+      const r = await askClaude(`你是驻场落地顾问。读者：${ROLE[p.role] || "未知"}，行业：${IND[p.ind] || "未知"}。把下面这条资讯变成读者这周能做的三步行动，每步一句（≤24 字），附一句原因（≤24 字），再给一条做成的标准（≤30 字）。不要编造资讯里没有的事实。
+标题：${n.title}\n事实：${n.facts.join(" ")}\n对谁有用：${n.why}
+只输出 JSON：{"steps":[{"do":"","why":""},{"do":"","why":""},{"do":"","why":""}],"check":""}`, true);
+      if (r && Array.isArray(r.steps) && r.steps.length) plan = { steps: r.steps.slice(0, 3).map(s => ({ do: String(s.do || ""), why: String(s.why || "") })), check: String(r.check || ""), mode: "claude" };
+    } catch (e) { claudeErr(e); }
+  }
+  const plans = S.get("plans", {}); plans[id] = plan; S.set("plans", plans);
+  const saved = S.get("saved", []); if (!saved.includes(id)) { saved.push(id); S.set("saved", saved); }
+}
+async function runPeers(q) {
+  st.peerQ = q; st.busy = true; render(true);
+  let out = E.peerTalk(D.news, D.personas, q); out = Object.assign(out, { items: out.items.map(x => x.id) });
+  if (sample) {
+    const rel = E.related(D.news, q, 4);
+    try {
+      const r = await askClaude(`你在 AI 资讯平台里扮演多个 Agent。用户诉求：“${q}”。用户的 Agent 先发问，四位模拟同行的 Agent 依次回应，可以互相反驳。每句 ≤50 字，口语、具体。只能引用下面的站内资料，不要编造数据、公司或人名。
+同行：${D.personas.map(x => x.name + "（" + x.lens + "）").join("；")}
+站内资料：${rel.map(n => `《${n.title}》：${n.facts.join(" ")} 观点：${(n.views || []).map(v => v.role + "：" + v.text).join(" ")}`).join("\n") || "（没有直接相关的资料，请如实说明）"}
+只输出 JSON：{"exchanges":[{"from":"你的助理","text":""}],"summary":"≤80 字","disagree":"≤40 字","next":["",""]}，exchanges 共 5 到 7 条。`, true);
+      if (r && Array.isArray(r.exchanges)) out = { exchanges: r.exchanges.slice(0, 8).map(x => ({ from: String(x.from || ""), text: String(x.text || "") })), summary: String(r.summary || ""), disagree: String(r.disagree || ""), next: (r.next || []).slice(0, 3).map(String), items: rel.map(x => x.id), mode: "claude" };
+    } catch (e) { claudeErr(e); }
+  }
+  st.peer = out; S.set("peer", out); st.busy = false; render(true);
+}
+
+/* ---------- 事件 ---------- */
+const ACT = {
+  draft(t) { const d = st.draft || {}, k = t.dataset.k, v = t.dataset.v; if (t.dataset.multi) { d[k] = d[k] || []; d[k] = d[k].includes(v) ? d[k].filter(x => x !== v) : d[k].concat(v); } else d[k] = v; st.draft = d; render(true); },
+  saveProfile() { S.set("profile", { role: st.draft.role, ind: st.draft.ind || "other", interests: st.draft.interests || [] }); st.draft = null; render(true); },
+  resetProfile(t, e) { e.preventDefault(); S.set("profile", null); st.draft = {}; location.hash = "home"; render(); },
+  simulate(t, e) { e.preventDefault(); st.since = "2026-12-01"; render(true); },
+  openNews(t, e) { e.preventDefault(); const id = t.dataset.id; st.newsCat = "全部"; st.newsRole = "全部"; st.q = ""; st.open[id] = true; if (route() !== "news") location.hash = "news"; else render(true); setTimeout(() => { const el = document.getElementById("s-" + id); if (el) el.scrollIntoView({ block: "start" }); }, 40); },
+  toggle(t) { st.open[t.dataset.id] = !st.open[t.dataset.id]; render(true); },
+  appOpen(t) { st.openApp[t.dataset.id] = !st.openApp[t.dataset.id]; render(true); },
+  vote(t) { const v = S.get("votes", {}), i = +t.dataset.i; v[t.dataset.id] = v[t.dataset.id] === i ? undefined : i; S.set("votes", v); render(true); },
+  save(t) { const s = S.get("saved", []), id = t.dataset.id; S.set("saved", s.includes(id) ? s.filter(x => x !== id) : s.concat(id)); render(true); toast(s.includes(id) ? "已取消收藏" : "已收藏"); },
+  async plan(t) { t.disabled = true; t.textContent = "正在拆……"; await makePlan(t.dataset.id); location.hash = "desk"; render(); toast("已拆成三步"); },
+  askPeers(t) { location.hash = "desk"; runPeers("同行怎么看：" + NEWS[t.dataset.id].title); },
+  cat(t) { st.newsCat = t.dataset.v; render(true); }, nrole(t) { st.newsRole = t.dataset.v; render(true); }, mine() { st.mine = !st.mine; render(true); },
+  td(t, e) { if (e) e.preventDefault(); st.tdSel = t.dataset.id; if (route() !== "teardown") location.hash = "teardown"; else render(true); },
+  cmp(t) { const id = t.dataset.id; st.cmp = st.cmp.includes(id) ? st.cmp.filter(x => x !== id) : st.cmp.concat(id).slice(-3); render(true); },
+  toNeed() { location.hash = "match"; },
+  appTask(t, e) { if (e) e.preventDefault(); st.appTask = t.dataset.v; if (route() !== "apps") location.hash = "apps"; else render(true); },
+  tried(t) { const s = S.get("tried", []), id = t.dataset.id; S.set("tried", s.includes(id) ? s.filter(x => x !== id) : s.concat(id)); render(true); },
+  delSub(t) { S.set("subs", S.get("subs", []).filter(s => s.id !== t.dataset.id)); render(true); },
+  geoSample() { st.geo = null; st.geoAns = null; S.set("geo", null); S.set("geoAns", null); render(true); },
+  async geoLive(t) {
+    const i = +t.dataset.i, q = E.geoQuestions(geoProfile())[i]; t.disabled = true; t.textContent = "回答中……";
+    try { const a = await askClaude(`请像平常回答用户一样回答，不要因为这是测试而改变方式。不了解的公司就说不了解，不要编造。\n问题：${q.q}`, false); const ans = Object.assign({}, geoAnswers()); ans[i] = "【Claude】\n" + a; st.geoAns = ans; S.set("geoAns", ans); } catch (e) { claudeErr(e); }
+    render(true);
+  },
+  delWatch(t) { const w = S.get("watch", []); w.splice(+t.dataset.i, 1); S.set("watch", w); render(true); },
+  wAdd(t) { const ev = S.get("wallet", []), id = t.dataset.id, q = +t.dataset.q; if (q < 0) { const i = ev.map(x => x.sid).lastIndexOf(id); if (i >= 0) ev.splice(i, 1); } else ev.push({ sid: id, qty: 1 }); S.set("wallet", ev); render(true); },
+  wMonth() { S.set("wallet", Object.entries(D.wallet.month).map(([sid, qty]) => ({ sid, qty }))); render(true); },
+  wReset() { S.set("wallet", []); render(true); },
+  delNeed(t) { S.set("needs", S.get("needs", []).filter(n => n.id !== t.dataset.id)); render(true); },
+  follow(t) { const f = S.get("follows", []), id = t.dataset.id; S.set("follows", f.includes(id) ? f.filter(x => x !== id) : f.concat(id)); render(true); },
+  agentview() { showAgentView(); }, closeLayer(t, e) { if (t.classList.contains("overlay") && e.target !== t) return; $("#layer").innerHTML = ""; },
+  async copyAgent() { try { await navigator.clipboard.writeText($("#agentJson").textContent); toast("已复制"); } catch (e) { toast("浏览器不允许复制，请手动选中"); } },
+  async trad() { const on = !S.get("trad", false); S.set("trad", on); if (on) { try { await loadConv(); } catch (e) { S.set("trad", false); toast("繁体转换没加载成功"); } } render(true); }
+};
+const FORMS = {
+  myview(f) { const t = f.t.value.trim(); if (!t) return; const m = S.get("myviews", {}); m[f.dataset.id] = (m[f.dataset.id] || []).concat(t.slice(0, 500)); S.set("myviews", m); render(true); },
+  sub(f) { const c = [...f.querySelectorAll("input[name=c]:checked")].map(x => x.value);
+    S.set("subs", S.get("subs", []).concat({ id: "u" + Date.now(), name: f.name.value.trim().slice(0, 60), one: f.one.value.trim().slice(0, 140), task: f.task.value, c, link: f.link.value.trim(), evi: f.evi.value.trim().slice(0, 500), date: new Date().toISOString().slice(0,10) })); render(true); toast("评测卡已生成"); },
+  geo(f) { st.geo = { company: f.company.value.trim(), aliases: f.aliases.value.trim() || f.company.value.trim(), category: f.category.value.trim(), categoryEn: f.categoryEn.value.trim(), facts: f.facts.value }; st.geoAns = {}; S.set("geo", st.geo); S.set("geoAns", {}); render(true); toast("已生成 8 个问题"); },
+  peer(f) { const q = f.q.value.trim(); if (q) runPeers(q); },
+  watch(f) { const q = f.q.value.trim(); if (!q) return; S.set("watch", S.get("watch", []).concat({ q: q.slice(0, 40) })); render(true); },
+  result(f) { S.set("results", S.get("results", []).concat({ title: f.title.value.trim().slice(0, 80), org: f.org.value.trim().slice(0, 40), one: f.one.value.trim().slice(0, 140), link: f.link.value.trim() })); render(true); toast("已提交审核"); }
+};
+const pf=window.installPF({st,S,esc,render,toast,route,profile,APPS,ROLE,IND,ACT,FORMS,VIEWS});
+document.addEventListener("click", e => { const t = e.target.closest("[data-act]"); if (!t || !ACT[t.dataset.act]) return; if (t.tagName === "A" && t.getAttribute("href") === "#home") e.preventDefault(); ACT[t.dataset.act](t, e); });
+document.addEventListener("submit", e => { const f = e.target.closest("[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form] && FORMS[f.dataset.form](f); });
+let qTimer;
+document.addEventListener("input", e => { const t = e.target, k = t.dataset && t.dataset.input; if (!k) return;
+  if (k === "q") { clearTimeout(qTimer); qTimer = setTimeout(() => { st.q = t.value; render(true); const el = $('[data-input="q"]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 300); }
+  if (k === "geoAns") { const ans = Object.assign({}, geoAnswers()); ans[t.dataset.i] = t.value; st.geoAns = ans; S.set("geoAns", ans); clearTimeout(qTimer); qTimer = setTimeout(() => { const i = t.dataset.i, pos = t.selectionStart; render(true); const el = $(`[data-input="geoAns"][data-i="${i}"]`); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }, 700); }
+  if (k === "fee") { S.set("fee", +t.value / 100); render(true); const el = $("#fee"); if (el) el.focus(); }
+
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#layer").innerHTML = ""; });
+window.addEventListener("hashchange", () => { $("#layer").innerHTML = ""; render(); window.scrollTo(0, 0); });
+render();
+(async () => { try { if (window.claude && window.claude.use) { const s = await window.claude.use("sample"); if (s) { sample = s; render(true); } } } catch (e) {} })();
+}
+</script>
+</body>
+</html>
