@@ -25,7 +25,7 @@
    if(v.length)e[k]=k==='focus'?v.slice(0,3):v
   }
   if(['年','月'].includes(a.period))e.period=a.period
-  if(e.period&&Number.isFinite(a.budget)&&a.budget>=0&&a.budget<=1e10)e.budget=a.budget
+  if(Number.isFinite(a.budget)&&a.budget>=0&&a.budget<=1e10)e.budget=a.budget
   if(['inquire','why','missing','unverified'].includes(a.action))e.action=a.action
   return Object.keys(e).length?{extra:e}:{}
  }
@@ -33,7 +33,7 @@
  function parts(s){
   const e=s.extra||{},parts=[]
   for(const k of ['must','prefer'])for(const v of e[k]||[])parts.push([v,(k==='must'?'必须 ':'优先 ')+labels[v]])
-  if(e.period)parts.push(['period',e.budget==null?'按'+e.period+'核算':'全队每'+e.period+' ≤ ¥'+e.budget.toLocaleString('zh-CN')])
+  if(e.period||e.budget!=null)parts.push(['period',e.budget==null?'按'+e.period+'核算':(e.period?'全队每'+e.period:'团队预算，周期待定')+' ≤ ¥'+e.budget.toLocaleString('zh-CN')])
   if(e.excluded)parts.push(['excluded','排除 '+listLabel(e.excluded)])
   if(e.focus)parts.push(['focus','对比 '+listLabel(e.focus)])
   return parts
@@ -69,7 +69,8 @@
   const period=/全年|每年|年付|按(一)?年|年预算|一年算|年度/.test(q)?'年':/每月|月付|按月|月预算|一个月算/.test(q)?'月':''
   const m=text.replace(/(\d),(?=\d{3}\b)/g,'$1').match(/(?:上限|封顶|最多|别超过|不超过|以内|不高于|预算(?:为|是)?|不超|至多|不能超过|不多于|控制在)\s*[¥￥]?\s*(\d+(?:\.\d+)?)\s*(万)?/)
   if(/预算不限|取消预算|不限制预算|预算另谈|去掉预算/.test(q)){delete e.budget;delete e.period}
-  else if(m&&(period||e.period)){e.period=period||e.period;e.budget=+m[1]*(m[2]?10000:1)}
+  else if(m&&!/听说|记得|传闻|据说/.test(q)){e.period=period||e.period;e.budget=+m[1]*(m[2]?10000:1)}
+  else if(period&&!e.period)e.period=period
   else if(period&&e.budget==null)e.period=period
   else if(period&&period!==e.period&&/改为年付|改为月付/.test(q))e.action='missing'
   const add=q.match(/(再算上|再加上?|增加|新增|加上|减少|减去|少了|减掉)\s*(\d+|[一二两三四五六七八九十])\s*(?:个|名|位)?(?:人|同事|实习生|员工|成员|席|用户)/)
@@ -98,11 +99,11 @@
   const e=s.extra||{},rows=[]
   if(e.excluded?.includes(a.id))rows.push({key:'excluded',type:'禁止',flag:'no',note:'你已排除 '+a.name+'，未纳入推荐。'})
   for(const k of ['must','prefer'])for(const key of e[k]||[]){
-   const hosted=/托管/.test(plan)
+   const hosted=/^(全托管|托管企业版)$/.test(plan)
    const flag=hosted&&key==='hosted'?'ok':hosted&&key==='offline'?'no':'unk'
    rows.push({key,type:k==='must'?'必选':'偏好',flag,note:flag==='ok'?'该版由厂商托管。':flag==='no'?'托管服务需要联网。':notes[key]})
   }
-  if(e.budget!=null)rows.push({key:'budget',type:'必选',flag:'unk',note:'需按'+(s.seats?s.seats+' 人':'实际人数')+'核对每'+e.period+'总价、最低起购量、用量配额和超额单价。'})
+  if(e.budget!=null)rows.push({key:'budget',type:'必选',flag:'unk',note:'需按'+(s.seats?s.seats+' 人':'实际人数')+'核对'+(e.period?'每'+e.period:'计费周期与')+'总价、最低起购量、用量配额和超额单价。'})
   return rows
  }
  function guidance(s){
@@ -110,7 +111,8 @@
   if(e.action==='why'&&e.excluded)tips.push(listLabel(e.excluded)+' 因你此前明确排除而未进入名单。可以输入“加回来”恢复最近排除的品牌。')
   if(e.action==='missing')tips.push('缺少报价不能按零元估算。请核对币种、版本、计费周期与席位数。')
   if(e.action==='unverified')tips.push('转述金额未核实，暂不据此排序。请补充品牌、适用版本、计费周期及官方报价来源。')
-  if(e.budget!=null||e.period)tips.push('按'+e.period+'核算。订阅、一次性授权和实施运维分开计算，未确认总价时不会判断为预算内。')
+  if(e.budget!=null&&!e.period)tips.push('请确认团队预算按月、按年还是一次性计算。可继续输入“按年核算”或“按月核算”。')
+  else if(e.budget!=null||e.period)tips.push('按'+e.period+'核算。订阅、一次性授权和实施运维分开计算，未确认总价时不会判断为预算内。')
   if(e.focus?.length&&e.focus.some(id=>!apps.find(a=>a.id===id)?.tasks.includes(s.task==='hours'?'quote':s.task)))tips.push('指定品牌与当前任务不完全匹配。未列入对比的品牌需要另行核对。')
   if(e.action==='inquire')tips.push('询价清单 · '+(listLabel(e.focus)||'向候选厂商')+'分别确认：具体自建版本及许可限制？首年授权、实施与运维各多少？模型调用是否另收费？续费和扩容怎么计价？请提供书面报价。')
   return tips
