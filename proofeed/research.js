@@ -51,5 +51,12 @@ function diagnostic(items,profile,competitors=''){
   return {model,rows:all,answers:all.length,mentions:m,recs:r.length,share:den?Math.round(m*100/den):null,rivals,ranked:rank.length,meanRank:rank.length?+(rank.reduce((n,x)=>n+x.rank,0)/rank.length).toFixed(2):null,coverage:all.some(x=>x.total)?Math.round(100*all.reduce((n,x)=>n+(x.mentioned?x.facts.length:0),0)/all.reduce((n,x)=>n+x.total,0)):null}
  })
 }
-return {rank,canRerank:role=>Object.hasOwn(C,role),profiles,evaluate,cos,duplicates,diagnostic}
+function moneyCheck(text,ref){
+ const list=String(text).normalize('NFKC').replace(/(\d),(?=\d{3}\b)/g,'$1')
+ const values=Array.from(list.matchAll(/(?:[¥￥]\s*(\d+(?:\.\d+)?)\s*(万)?|(?:人民币\s*)?(\d+(?:\.\d+)?)\s*(万)?\s*元)/g),m=>Math.round(Number(m[1]||m[3])*(m[2]||m[4]?10000:1)*100)/100)
+ if(!values.length||/美元|美金|日元|加元|港元|每年|每月|每人|维保|税|[~至—]|\d\s*-\s*\d/.test(list)||values.some(x=>!Number.isFinite(x))||new Set(values).size>1)return {status:'review',values,msg:'缺少单一、可比的人民币金额，请人工核实。'}
+ if(values[0]!==ref)return {status:'conflict',values,msg:'数字冲突。原文金额 ¥'+values[0].toLocaleString('zh-CN')+'，参考价 ¥'+ref.toLocaleString('zh-CN')+'，需人工核实。'}
+ return {status:'pass',values,msg:'数字一致。还需确认版本、有效期与购买条件。'}
+}
+return {rank,moneyCheck,canRerank:role=>Object.hasOwn(C,role),profiles,evaluate,cos,duplicates,diagnostic}
 })

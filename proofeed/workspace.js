@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),plain=()=>P.normalize(),fmt=x=>esc(JSON.str
 const dl=(name,data)=>{const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 const use=(action,input)=>lab.call(action,input),showWarn=e=>toast(e.message||'请求失败，原结果已保留')
 const state={current:plain(),past:[],ask:'',options:[],mode:'local',busy:false,model:null,nmode:'hybrid',order:null,proof:null,feed:window.PF_RELEASES,geo:null,tab:'pick'}
-const examples=['知识库必须能在内网运行，最好开源，不需要飞书','知识库必须免费，还要接飞书','20 人团队的 AI 助手，接钉钉','估算零件的加工工时']
+const examples=['知识库必须能在内网运行，最好开源，不需要飞书','知识库必须免费，还要接飞书','20 人团队的 AI 助手，接钉钉','估算零件的加工工时','8 人转写中文会议，全队每月最多 400 元','知识库必须完全离线，也必须公网托管']
 const sampleSteps=['找一个知识库，必须私有化，最好开源。','还要接飞书。','取消飞书，改成必须免费。']
 const statuses={recommend:'符合条件',verify:'待核实',exclude:'不符合'}
 const kind={hard:'必选',soft:'偏好',ban:'禁止',drop:'不限'}
@@ -19,16 +19,21 @@ function local(q,prior=state.current){
 }
 async function submit(q,reset=false){
  if(!q||state.busy)return
- const prev=reset?plain():state.current
- const fresh=P.stateFor(q,prev)
- if(fresh.ask&&(fresh.delta.conflicts.length||fresh.options.length>1||state.mode==='local')){
+ const pending=state.ask&&state.pending&&P.X.conflict(state.pending.state)
+ const prev=reset?plain():pending?state.pending.state:state.current
+ const fresh=P.turn(q,prev,state.past.at(-1)?.prev)
+ if(fresh.undo){ACT.pfUndo();return}
+ if(fresh.ask==='没有可以撤回的记录。'){toast(fresh.ask);return}
+ if(fresh.ask&&(P.X.conflict(fresh.state)||fresh.delta.conflicts.length||fresh.options.length>1||state.mode==='local')){
    state.ask=fresh.ask;state.options=fresh.options;state.pending=fresh;render(true);return
  }
- if(state.mode==='local'||!lab)local(q,prev)
+ if(state.mode==='local'||!lab||pending)local(q,prev)
  else{
   state.busy=true;render(true)
   try{const a=await use('pick',{q,prev,model:state.mode});const x=a.data
-   if(x.ask||!x.state.task){state.ask=x.ask||'尚未确定任务，请指定。';state.pending=x;state.options=x.options||[]}
+   if(!x.ask&&x.state?.task&&fresh.state?.task&&x.state.task!==fresh.state.task){
+     state.ask='模型与本地规则识别出不同的任务，请先选定方向。';state.pending=fresh;state.options=[fresh.state.task,x.state.task]
+   }else if(x.ask||!x.state.task){state.ask=x.ask||'尚未确定任务，请指定。';state.pending=x;state.options=x.options||[]}
    else record(q,P.normalize(x.state),{...x,usage:a.usage})
   }catch(e){local(q,prev);state.model={engine:'服务不可用 · 本轮由本地规则处理'};showWarn(e)}
   finally{state.busy=false}
@@ -38,14 +43,15 @@ async function submit(q,reset=false){
 const options=(s,list)=>`<option value="">选择任务</option>`+(list||P.tasks).map(k=>`<option value="${k}" ${s.task===k?'selected':''}>${esc(D.tasks[k])}</option>`).join('')
 function editor(s){
  return `<div class="pf-edit"><label>主要任务<select aria-label="主要任务" class="t" data-pf="task">${options(s)}</select></label><label>使用人数<input type="number" min="1" max="100000" step="1" placeholder="未定" class="t" data-pf="seats" value="${s.seats||''}"></label></div>
+ ${P.X.parts(s).length?'<div class="acts">'+P.X.parts(s).map(([key,value])=>button('pfDropExtra',value+' ×','data-key="'+key+'"')).join('')+'</div>':''}
  <div class="pf-checks">${P.keys.map(c=>{const k=condition(s,c);return `<label data-level="${k}"><span>${esc(D.cons[c])}</span><select data-pf="cond" data-key="${c}" aria-label="${D.cons[c]}">${['drop','hard','soft','ban'].map(t=>`<option value="${t}" ${k===t?'selected':''}>${kind[t]}</option>`).join('')}</select></label>`}).join('')}</div>`
 }
 function optionCard(r){
- const note=c=>`<div class="pf-line"><b class="pf-${c.flag}">${c.type} · ${D.cons[c.key]||D.tasks[c.key]}</b> ${esc(c.note)}</div>`
+ const note=c=>`<div class="pf-line"><b class="pf-${c.flag}">${c.type} · ${D.cons[c.key]||D.tasks[c.key]||P.X.labels[c.key]}</b> ${esc(c.note)}</div>`
  const pending=r.checks.filter(x=>x.type!=='偏好'&&x.flag==='unk')
  return `<article class="card pf-product"><div class="pf-row"><b>${esc(r.name)}</b><span class="pf-label">${esc(r.plan)}</span></div>
  <p>${esc(r.fit)}</p>${r.checks.map(note).join('')}
- ${pending.length?`<p class="pf-caution">请确认该版本是否满足「${pending.map(x=>(x.type==='禁用'?'禁用 ':'')+(D.cons[x.key]||D.tasks[x.key])).join('、')}」，并索取版本说明。</p>`:''}
+ ${pending.length?`<p class="pf-caution">请确认该版本是否满足「${pending.map(x=>(x.type==='禁用'?'禁用 ':'')+(D.cons[x.key]||D.tasks[x.key]||P.X.labels[x.key])).join('、')}」，并索取版本说明。</p>`:''}
  <p class="pf-price">${esc(r.cost.text)}</p>
  <details><summary>查看依据与限制</summary><p>${esc(r.limit)}</p><small>目录价格 · ${esc(r.price)}</small>${r.alternatives.map(a=>`<p>${esc(a.plan)} · ${statuses[a.status]}</p>${a.checks.map(note).join('')}`).join('')}<div class="acts">${r.source.map(([name,url])=>`<a target="_blank" rel="noopener" href="${esc(url)}">${esc(name)} ↗</a>`).join('')}</div></details>
  <div class="acts">${button('cmp',st.cmp.includes(r.id)?'移出对比':'加入对比','data-id="'+r.id+'"')}${button('pfTrial','记录试用','data-id="'+r.id+'"')}</div></article>`
@@ -53,13 +59,13 @@ function optionCard(r){
 function comparison(o){
  const list=st.cmp.length?st.cmp.map(id=>o.items.find(x=>x.id===id)||generic(id)).filter(Boolean):o.compared
  if(!list.length)return ''
- return `<details class="pf-box" ${st.cmp.length?'open':''}><summary>横向对比　${list.map(x=>esc(x.name)).join(' / ')}</summary><div class="scroll"><table class="d"><thead><tr><th>比较项</th>${list.map(r=>`<th>${esc(r.name)}</th>`).join('')}</tr></thead><tbody>${[['plan','版本'],['status','结论'],['cost','费用'],['fit','适用'],['limit','限制']].map(([k,t])=>`<tr><th>${t}</th>${list.map(r=>`<td>${esc(k==='status'?statuses[r[k]]||'未按任务核验':r[k]?.text||r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`
+ return `<details class="pf-box" ${st.cmp.length||o.s.extra?.focus?'open':''}><summary>横向对比　${list.map(x=>esc(x.name)).join(' / ')}</summary><div class="scroll"><table class="d"><thead><tr><th>比较项</th>${list.map(r=>`<th>${esc(r.name)}</th>`).join('')}</tr></thead><tbody>${[['plan','版本'],['status','结论'],['cost','费用'],['fit','适用'],['limit','限制']].map(([k,t])=>`<tr><th>${t}</th>${list.map(r=>`<td>${esc(k==='status'?statuses[r[k]]||'未按任务核验':r[k]?.text||r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`
 }
 function generic(id){
  const a=APPS[id];return a&&{id,name:a.name,plan:'应用库条目',status:'',cost:a.price[0],fit:a.fit,limit:a.notfit}
 }
 function picker(){
- const s=state.current,model=state.model,r=P.decide(s,st.cmp.length?st.cmp:model?.selected||[]),history=state.past,active=s.task&&!state.ask,step=sampleSteps[history.length],next=step&&history.every((x,i)=>x.q===sampleSteps[i])
+ const s=state.current,model=state.model,r=P.decide(s,st.cmp.length?st.cmp:s.extra?.focus||model?.selected||[]),history=state.past,active=s.task&&!state.ask,step=sampleSteps[history.length],next=step&&history.every((x,i)=>x.q===sampleSteps[i])
  const group=(items,title,open)=>items.length?`<details class="pf-group" ${open?'open':''}><summary>${title} <span>${items.length}</span></summary><div class="pf-grid">${items.map(optionCard).join('')}</div></details>`:''
  return `<section class="pf"><div class="pf-row"><span class="pf-kicker">PROOFEED　/　工具选型</span><div class="acts">${lab?'<a href="/connect" target="_blank">本机模型设置 ↗</a>':'<a href="#about">查看评测 ↗</a>'}</div></div>
  <h1>${s.task?'继续调整选型条件':'你想用 AI 解决什么问题？'}</h1>
@@ -68,17 +74,18 @@ function picker(){
  <form class="card pf-compose" data-form="pick"><textarea aria-label="你的需求" name="q" maxlength="700" rows="2" required placeholder="${s.task?'例如，取消开源限制，改为必须接钉钉':'例如，想把厂里的工艺文件做成问答，文件不能上云'}"></textarea>
  <div class="pf-row">${lab?`<select aria-label="选择模型" data-pf="mode">${[['local','本地规则'],['auto','自动路由'],['qwen','千问'],['deepseek','DeepSeek']].map(([v,n])=>`<option value="${v}" ${state.mode===v?'selected':''}>${n}</option>`).join('')}</select>`:'<small>不上传输入内容</small>'}<button class="btn pri" ${state.busy?'disabled':''}>${state.busy?'正在核对…':s.task?'更新选型 →':'开始匹配 →'}</button></div></form>
  <div class="acts pf-actions">${next?button('pfStep','试一试第 '+(history.length+1)+' 轮 · '+step,'',false):''}${history.length?button('pfUndo','撤回一轮'):''}${history.length||state.ask?button('pfReset','重新选型'):''}</div>
- ${state.ask?`<div role="status" class="pf-caution">${esc(state.ask)}<div class="acts">${state.options.map(k=>button('pfResolve',D.tasks[k],'data-key="'+k+'"')).join('')}</div></div>`:''}
+ ${state.ask?`<div role="status" class="pf-caution">${esc(state.ask)}<div class="acts">${state.pending&&P.X.conflict(state.pending.state)?'<div class="acts">'+button('pfDropExtra','保留完全离线','data-key="hosted"')+button('pfDropExtra','保留公网托管','data-key="offline"')+'</div>':state.options.map(k=>button('pfResolve',D.tasks[k],'data-key="'+k+'"')).join('')}</div></div>`:''}
  ${!history.length?`<div class="pf-examples">${examples.map(q=>button('pfEx',q,'data-v="'+esc(q)+'"')).join('')}</div>`:`<details class="pf-box"><summary>需求变更记录 · ${history.length} 轮</summary>${history.map((x,i)=>`<p><b>${i+1}　${esc(x.q)}</b><br>${esc(P.describe(x.after))} · ${esc(x.model?.engine||'本地')}</p>`).join('')}</details>`}
- <details class="pf-box" ${s.task||state.ask?'open':''}><summary>手动调整条件</summary>${editor(s)}</details>
+ <details class="pf-box" ${s.task||state.ask?'open':''}><summary>手动调整条件</summary>${editor(state.ask&&state.pending?state.pending.state:s)}</details>
  </div>
- <div id="pf-results">${!active?`<div class="card pf-how"><span>选型示例</span><h2>免费版可以接飞书吗？</h2><p>比如 MaxKB，目录里有社区版免费的说明，也有专业版对接飞书的说明。这两条证据属于不同版本。</p><div class="pf-pair"><b>社区版</b><span>免费</span><span>飞书待核实</span><b>专业版</b><span>价格待询</span><span>可接飞书</span></div><p>只有同一个版本满足所有必选条件，才进入候选。</p>${button('pfEx','查看这组结果','data-v="'+examples[1]+'"',true)}</div>${comparison(P.decide(plain(),st.cmp))}`:s.task==='geo'?'<a class="btn pri" href="#geo">前往可见性诊断 →</a>':`
+ <div id="pf-results">${state.ask?'<div class="card pf-how"><h2>等你确认后再推荐</h2><p>'+esc(state.ask)+'</p></div>':!active?`<div class="card pf-how"><span>选型示例</span><h2>免费版可以接飞书吗？</h2><p>比如 MaxKB，目录里有社区版免费的说明，也有专业版对接飞书的说明。这两条证据属于不同版本。</p><div class="pf-pair"><b>社区版</b><span>免费</span><span>无内置飞书接入</span><b>专业版</b><span>¥48,000 / 套</span><span>可接飞书</span></div><p>只有同一个版本满足所有必选条件，才进入候选。</p>${button('pfEx','查看这组结果','data-v="'+examples[1]+'"',true)}</div>${comparison(P.decide(plain(),st.cmp))}`:s.task==='geo'?'<a class="btn pri" href="#geo">前往可见性诊断 →</a>':`
  <div class="card pf-overview"><div class="pf-row"><b>${esc(P.describe(s))}</b><small>${esc(model?.engine||'本地规则')}</small></div><div class="pf-totals">${['recommend','verify','exclude'].map(k=>`<div><strong>${r[k].length}</strong> ${statuses[k]}</div>`).join('')}</div>
+ ${P.X.guidance(s).map(t=>'<p class="pf-caution">'+esc(t)+'</p>').join('')}
  ${!r.recommend.length?'<p>暂无同版本证据完整的候选，请确认待核项或放宽条件。</p>':''}
  ${!s.seats&&s.task==='assistant'?'<p>团队有多少人？填写人数可估算按席位计费的产品。</p>':''}
  ${model?.errors?.length?`<p>${esc(model.errors.join('；'))}</p>`:''}
  <div class="acts">${button('pfReport','导出选型报告','',true)}${button('toNeed','生成需求单 →')}</div></div>
- <details class="pf-box"><summary>执行记录 · 检索、版本、估价与比较</summary>${model?.log?`<b>模型工具请求</b><pre>${fmt(model.log)}</pre><p>${model.usage.calls} 次 · ${model.usage.ms} ms · 估算 ¥${model.usage.cost}</p>`:''}<small>程序按已确认条件复算 · ${D.meta.today} 目录快照</small>${r.trace.map(([k,a,b])=>`<details><summary>${k}</summary><pre>${fmt({输入:a,输出:b})}</pre></details>`).join('')}</details>
+ <details class="pf-box"><summary>执行记录 · 检索、版本、估价与比较</summary>${model?.log?`<b>模型工具请求</b><pre>${fmt(model.log)}</pre><p>${model.usage.calls} 次 · ${model.usage.ms} ms · 估算 ¥${model.usage.cost}</p>`:''}<small>程序按已确认条件复算 · ${D.meta.today} 目录快照，MaxKB、Kimi 定价更新于 2026-12-17</small>${r.trace.map(([k,a,b])=>`<details><summary>${k}</summary><pre>${fmt({输入:a,输出:b})}</pre></details>`).join('')}</details>
  ${comparison(r)}${group(r.recommend,'符合条件',true)}${group(r.verify,'待核实',!r.recommend.length)}${group(r.exclude,'不符合',false)}`}</div></div></section>`
 }
 document.addEventListener('change',e=>{
@@ -91,16 +98,25 @@ document.addEventListener('change',e=>{
   const target=state.ask&&state.pending?state.pending.state:s
   if(state.pending?.delta?.conflicts?.length&&state.ask&&k==='cond'&&!state.pending.delta.conflicts.includes(t.dataset.key)){toast('请先确认冲突条件');render(true);return}
   const next=k==='cond'?P.merge(target,{[v]:[t.dataset.key]}):k==='task'&&v!==s.task&&s.task&&!state.ask?P.normalize({task:v}):P.normalize({...target,[k]:k==='seats'?(+v||null):v})
+  if(P.X.conflict(next)){toast('请先在两种部署方式中保留一项');render(true);return}
   record(k==='cond'?D.cons[t.dataset.key]+' → '+kind[v]:'手动调整',next);render(true)
  }
 })
 const savedNeeds=()=>S.get('needs',[])
 Object.assign(ACT,{
+ pfDropExtra(t){
+  if(state.busy)return
+  const base=state.ask&&state.pending?state.pending.state:state.current,key=t.dataset.key
+  let out=P.normalize(P.X.remove(base,key))
+  if(key==='offline'&&base.extra?.must?.includes('hosted'))out=P.merge(out,{drop:['private']})
+  if(P.X.conflict(out)){toast('请先确认部署方式');return}
+  record('移除 '+(P.X.parts(base).find(x=>x[0]===key)?.[1]||'条件'),out);render(true)
+ },
  pfEx:t=>submit(t.dataset.v,true),pfStep:()=>submit(sampleSteps[state.past.length]),
- pfResolve:t=>{if(state.pending.delta?.conflicts.length){toast('请在条件面板里选择，或改写需求。');return}record('明确主要任务',P.normalize({...state.pending.state,task:t.dataset.key}));render(true)},
- pfReport:()=>dl('Proofeed-选型报告.txt',P.report(P.decide(state.current,st.cmp.length?st.cmp:state.model?.selected||[]))),
- pfUndo(){if(state.busy)return;state.current=state.past.pop()?.prev||plain();state.model=state.past.at(-1)?.model;state.ask='';st.cmp=[];render(true)},
- pfReset(){if(state.busy)return;state.current=plain();state.past=[];state.model=null;state.ask='';st.cmp=[];render()},
+ pfResolve:t=>{if(state.pending.delta?.conflicts?.length){toast('请在条件面板里选择，或改写需求。');return}record('明确主要任务',P.normalize({...state.pending.state,task:t.dataset.key}));render(true)},
+ pfReport:()=>dl('Proofeed-选型报告.txt',P.report(P.decide(state.current,st.cmp.length?st.cmp:state.current.extra?.focus||state.model?.selected||[]))),
+ pfUndo(){if(state.busy)return;state.current=state.past.pop()?.prev||plain();state.model=state.past.at(-1)?.model;state.ask='';state.pending=null;state.options=[];st.cmp=[];render(true)},
+ pfReset(){if(state.busy)return;state.current=plain();state.past=[];state.model=null;state.ask='';state.pending=null;state.options=[];st.cmp=[];render()},
  toNeed(){st.pk.text=P.describe(state.current);location.hash='match'},
  pfRestore(t){const x=savedNeeds().find(v=>v.id===t.dataset.id);if(x){record('从需求单恢复',P.normalize(x.pf));location.hash='picker'}},
  pfTrial(t){state.trial=t.dataset.id;location.hash='apps';if(route()==='apps'){render(true);setTimeout(()=>$('#pf-trial')?.scrollIntoView(),80)}}
@@ -206,11 +222,11 @@ ACT.pfGeoExport=()=>{
  const rows=Object.entries(manual).map(([k,answer])=>({answer,index:+k,model:st.geo?'手填':'示例 / 手填'})).concat(state.geo?.answers||[])
  dl('Proofeed-GEO.json',JSON.stringify({company:p.company,questions:E.geoQuestions(p),stats:R.diagnostic(rows,p,S.get('pf-rivals','')),errors:state.geo?.errors||[]},null,2))
 }
-VIEWS.geo=()=>oldgeo().replace('<div class="grid"',geoPanel()+'<div class="grid"')
+VIEWS.geo=()=>oldgeo().replace('<div class="grid"',geoPanel()+geoExperiment()+'<div class="grid"')
 
 
 function approved(){return S.get('subs',[]).filter(x=>x.stage==='live')}
-function matches(t){return approved().filter(a=>a.task===t.task&&t.hard.every(k=>a.c.includes(k))&&!t.ban.length)}
+function matches(t){if(t.extra?.must?.length||t.extra?.budget!=null||t.extra?.excluded)return [];return approved().filter(a=>a.task===t.task&&t.hard.every(k=>a.c.includes(k))&&!t.ban.length)}
 function reviewCard(s){
  const stage=s.stage||'submitted',next={submitted:['reviewed','资料核对通过'],reviewed:['live','试用通过并展示'],live:['submitted','撤回展示']}[stage]
  return `<p>${esc(s.evi||'未提供依据')}</p><b>${({submitted:'等待资料核对',reviewed:'等待试用复核',live:'本机试用区已展示',rejected:'退回补充材料'})[stage]}</b>
@@ -250,6 +266,56 @@ function extra(n){
  if(!n.pf)return ''
  return `<p class="src">${esc(P.describe(n.pf))}</p><p>本机试用区匹配 · ${matches(n.pf).map(x=>esc(x.name)).join('、')||'暂无'}</p>${button('pfRestore','按此单重新选型','data-id="'+esc(n.id)+'"')}`
 }
+
+function constraintAudit(){
+ const {flows,followups:f}=window.ProofAudit,rows=flows.flatMap(x=>x.rows),n=rows.length,count=k=>rows.filter(x=>x[k]).length
+ return `<div class="card pf-panel">
+ <h3>预算只给了 400 元，为什么推荐了 6 款？</h3>
+ <p>首测时，程序只读到 8 人，漏了中文转写和全队月预算。现在会保留总额，改人数时重新核对费用。没有足够用量和价格依据的选项都放进「待核实」。</p>
+ <div class="acts">${button('pfBudget','试试这道题 →','',true)}</div>
+ <details><summary>查看新增 8 段模拟对话的首测与复测</summary>
+ <p>共 ${f.total} 轮，完整条件与预设相符的轮次，从 ${f.before} 轮变为 ${f.after} 轮。先固定问题、文字标准和原始输出，看完首测后再将标准写成程序检查。加入了原先不支持的预算、试用期、品牌排除和冲突澄清等条件。复测沿用原题，不能据此判断新需求命中率或实际采购效果。</p>
+ ${f.tests.map(g=>`<details><summary>${esc(g.name)}</summary>${g.steps.map((x,i)=>`<div class="pf-case"><b>${i+1}　${esc(x.q)}</b><p>目标　${esc(x.condition)}</p><p>首测 · ${x.before?'一致':'不完整'}　${esc(x.previous)}</p><p>复测 · ${x.after?'一致':'不完整'}　${esc(x.current)}</p>${x.counts?`<p>符合 ${x.counts[0]}　待核实 ${x.counts[1]}　排除 ${x.counts[2]}</p>`:''}<p class="src">仍需核对　${esc(x.evidence)}</p></div>`).join('')}</details>`).join('')}</details></div>
+ <div class="card pf-panel"><h3>工具都跑通，任务仍可能选错</h3>
+ <p>两款本机千问小模型各做同样的 3 道题。先让模型按模板直接填写 JSON 参数，再改为由模型选任务类别、规则提取条件、程序控制检索、核验、估价与比较。有多个可选项时，模型还需选出一个优先估价的产品。</p>
+ <div class="scroll"><table class="d"><thead><tr><th>直接填参跑通</th><th>约束后跑通</th><th>约束后跑通且读对条件</th></tr></thead><tbody><tr><td>${count('free')}/${n}</td><td>${count('guided')}/${n}</td><td>${count('correct')}/${n}</td></tr></tbody></table></div>
+ <p>例如，Qwen3 把「开源知识库」归为模型底座。为此，本机选型台会在模型与规则判断出不同任务时请用户确认，再显示推荐。</p>
+ <p class="src">同题流程对照，仅测本地结构化输出和程序调用。未验证云端原生函数调用，也没有评判最终产品优劣。</p>
+ <details><summary>查看两款模型的逐题记录</summary>${flows.map(m=>`<h4>${esc(m.model)}</h4>${m.rows.map(x=>`<div class="pf-case"><b>${esc(x.q)}</b><p>直接填参　${esc(x.free?'完成':x.reason)}</p><p>约束后　${esc(x.parsed)} · ${x.correct?'条件匹配':'条件有误'}</p><small>${x.stages.length} 步 · 模型推理累计 ${x.ms} ms，不含加载与工具耗时</small></div>`).join('')}`).join('')}</details></div>`
+}
+ACT.pfBudget=()=>{if(state.busy)return;state.mode='local';location.hash='picker';submit(window.ProofAudit.followups.tests[2].steps[0].q,true)}
+
+
+function offlineCases(){
+ const {stats,cases}=window.ProofAudit
+ const count=k=>cases.filter(x=>x[k]).length
+ return `<div class="card pf-panel"><span class="pf-kicker">CPU　/　INT8　·　2026.12.17</span><h3>选对条件，还是碰巧选对了产品？</h3>
+ <p>新增 12 道自编单轮题，先固定条件与名单。原规则答对 ${count('before')}/12 组条件，名单却命中 ${count('beforeList')}/12。修正服务器部署、费用和国产表达后，同题回归为 ${count('after')}/12 和 ${count('afterList')}/12。</p>
+ <div class="scroll"><table class="d"><thead><tr><th>本机模型</th><th>条件三选一</th><th>名单全对</th><th>互评一致</th></tr></thead><tbody>${stats.map(r=>`<tr><td>${r.name}</td><td>${r.choices}/12</td><td>${r.candidateMatches}/12</td><td>${r.judge}/12</td></tr>`).join('')}</tbody></table></div>
+ <p class="src">两款模型都来自千问系列。在预设的三组条件中选一组，再由程序查目录。互评时只看原始需求和另一模型选出的条件。模型评委对 6 道校验题分别答对 ${stats.map(x=>x.control).join('、')} 道，保留人工复核。</p>
+ <details><summary>复盘 12 道题</summary>${cases.map((x,i)=>`<div class="pf-case"><b>${i+1}　${esc(x.q)}</b><p>预设　${esc(x.conditions[x.answer])}</p><p>原规则　${esc(x.old)} · ${x.before?'条件一致':x.beforeList?'条件有偏差，名单恰好相同':'条件与名单均有偏差'}</p>${stats.map(r=>`<p class="src">${r.name}　${esc(x.conditions[r.labels[i]])}</p>`).join('')}<p>预设候选　${x.expected.map(id=>esc(APPS[id]?.name)).join('、')||'暂无'}</p></div>`).join('')}</details>
+ <details><summary>小模型重排能否改善资讯质量？</summary><p>对每个阅读方向的混合排序前八条，按“相关”和“无关”两个首字母的分数差排序。前五条中，${stats.map(r=>r.name+' 命中 '+r.rerank+'/20').join('，')}。这个小样本仍以混合排序表现最好。</p></details>
+ <div class="acts">${button('pfAudit','下载本机实验摘要')}<a href="#geo">查看品牌问答实测 ↗</a></div></div>`
+}
+ACT.pfAudit=()=>dl('Proofeed-本机实验摘要.json',JSON.stringify(window.ProofAudit,null,2))
+function geoExperiment(){
+ const {stats}=window.ProofAudit
+ return `<details class="card pf-panel pf-audit"><summary>真实模型实验 · 价格少写一个零，能发现吗？</summary>
+ <p>固定 MaxKB 及三个竞品。在同一组 8 条采购问题上运行两款离线小模型，各题一次。前四问不写品牌，后四问明确点名。模型未联网，回答上限 104 tokens。</p>
+ <div class="scroll"><table class="d"><thead><tr><th>模型</th><th>非点名提及</th><th>四问完整返回</th><th>八问触顶</th></tr></thead><tbody>${stats.map(x=>`<tr><td>${x.name}</td><td>${x.mentions}/${x.recs}</td><td>${x.completeRecs}/4</td><td>${x.limited}/8</td></tr>`).join('')}</tbody></table></div>
+ <p class="src">触顶回答可能不完整，只统计已生成文字。没有品牌被提及就不计算份额。此实验用于检验流程，不能推算市场曝光。</p>
+ <p><b>加上相同的官方资料后</b></p><p>另取四条点名问题，给两款模型相同的价格与功能摘录，并约束只依据材料作答。回答“MaxKB 是做什么的”时，Qwen2.5 把 48,000 元写成了 4,800 元，Qwen3 保留了原金额。</p>
+ <form data-form="numbers" class="pf-money"><label>专业版单套授权参考价（元）<input class="t" type="number" name="reference" value="48000" min="1" required></label><label>待查的单套授权表述<textarea class="t" name="claim" required maxlength="900">MaxKB 的产品价格是 4800 元。</textarea></label>
+ <div class="acts"><button class="btn sm pri">核对数字</button><a href="https://www.maxkb.cn/price" target="_blank" rel="noopener">核对官网 ↗</a></div><output role="status" class="pf-verdict"></output></form>
+ <p class="src">仅对照同一计价口径下的人民币数字，无法验证交付服务费、税费或年费。</p>
+ <details><summary>查看 8 道原题和截断标记</summary>${stats[0].questions.map((q,i)=>`<p>Q${i+1}　${esc(q.prompt)}<br><small>${stats.map(r=>r.name+'  '+(r.questions[i].mention?'提及':'未提及')+(r.questions[i].truncated?'（触顶）':'')).join('　')}</small></p>`).join('')}</details></details>`
+}
+FORMS.numbers=f=>{
+ const r=R.moneyCheck(f.claim.value,Number(f.reference.value)),out=f.querySelector('output')
+ out.textContent=r.msg;out.dataset.ok=String(r.status==='pass')
+}
+
+
 function evalView(){
  let log=[],same=(a,b)=>a.slice().sort().join(' ')===b.split(' ').sort().join(' ')
  for(const group of PF_TURNS){let s=plain();for(const [q,t,h,p,old] of group){
@@ -262,9 +328,9 @@ function evalView(){
  return `<section class="pf"><span class="pf-kicker">PROOFEED　/　验证记录</span><h1>需求改了，候选为什么跟着变？</h1>
  <div class="card pf-panel"><h3>多轮条件回归 · ${log.filter(x=>x.pass).length} / ${log.length} 轮</h3>
  <p>10 段自编对话，每段 3 轮。按任务、必选、偏好和禁用条件逐项对照。仅测本地规则，不含盲测和真人采购。</p>
- <p>${log.filter(x=>x.changed).length} 轮的候选集合与旧标注不同。新版按同一套餐核对，原始标注保留供复核。</p>
+ <p>${log.filter(x=>x.changed).length} 轮的候选集合与旧标注不同。新版按同一套餐核对，原始标注保留供复核。MaxKB 需区分版本与内网连通性，LevelField 模型不等于完整报价软件，行业热词优化不代表能自配热词表。</p>
  <details><summary>展开每轮输入与结果</summary>${log.map((x,i)=>`<p><b>${Math.floor(i/3)+1}.${i%3+1}　${esc(x.q)}</b><br>${esc(x.after)} · ${x.pass?'条件匹配':'条件有偏差'}${x.changed?' · 旧候选有差异':''}</p>`).join('')}</details></div>
- <div class="card pf-panel"><h3>推荐对照 · 前五条相关项</h3><p>4 个自编画像，按预设相关文章 ID 计数，基于 18 条目录内容。没有使用真实点击或留存。</p>
+ ${constraintAudit()}${offlineCases()}<div class="card pf-panel"><h3>推荐对照 · 前五条相关项</h3><p>4 个自编画像，按预设相关文章 ID 计数，基于 18 条目录内容。没有使用真实点击或留存。</p>
  <div class="scroll"><table class="d"><thead><tr><th>阅读方向</th><th>规则</th><th>向量</th><th>混合</th><th>重排</th></tr></thead><tbody>${rankings.map(x=>`<tr><td>${x.name}</td>${x.rows.map(a=>`<td>${a.hits}/5</td>`).join('')}</tr>`).join('')}<tr><th>合计</th>${scores.map(n=>`<td>${n}/20</td>`).join('')}</tr></tbody></table></div>
  <p class="src">BGE-small-zh-v1.5 离线生成 512 维向量。混合排序融合画像规则、语义相似性和内容多样性。重排对混合排序前八条使用 BGE-reranker-base 离线评分。该表不用个人收藏。</p>${button('pfEvalDownload','下载逐题结果')}</div>
  <div class="card pf-panel"><h3>历史双模型实验 · 旧版目录</h3><p>12 道模拟边界题中，千问与 DeepSeek 的候选名单均从直接推荐的 3/12 变为调用目录工具后的 12/12。规则与参考名单共用过滤逻辑。另有 12 条真实措辞，旧规则通过 10 条。</p>
