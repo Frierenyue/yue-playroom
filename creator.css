@@ -6,10 +6,14 @@
 .press button,.press a{font:inherit;text-decoration:none;color:inherit}
 .press button:focus-visible,.press a:focus-visible{outline-color:var(--hot)}
 .press-profile{max-width:430px}
-.press-title{display:flex;gap:18px;align-items:center;touch-action:pan-y;user-select:none}
-.press-title img{width:clamp(84px,8vw,116px);aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 1px #172c2833,0 4px 8px #172c2810;pointer-events:none}
+.press-title{display:flex;gap:clamp(12px,1.1vw,18px);align-items:center;touch-action:pan-y;user-select:none;container-type:inline-size}
+/* The same sprite as the player, framed around its 320 × 360 region at (130,568). */
+.creator-chick{display:block;width:100%;height:auto;aspect-ratio:320/360;background-size:calc(1536 / 320 * 100%) calc(1024 / 360 * 100%);background-position:calc(130 / (1536 - 320) * 100%) calc(568 / (1024 - 360) * 100%);background-repeat:no-repeat}
+.press-title .creator-chick{flex:none;width:clamp(66px,24cqi,110px);filter:drop-shadow(0 4px 3px #4125111a);pointer-events:none}
+.press-title>div{min-width:0;flex:1;container-type:inline-size}
 .press-title p{margin:0;color:var(--hot);font-size:14px;font-weight:600}
-.press-title h1{margin:5px 0 0;font:700 clamp(36px,3.9vw,57px)/1.2 var(--type-ui);letter-spacing:-.055em}
+.press-title h1{margin:5px 0 0;font:700 22px/1.22 var(--type-ui);font-size:clamp(16px,11.1cqi,36px);letter-spacing:-.045em}
+.press-title h1 span{display:inline-block;white-space:nowrap;font-size:.68em;letter-spacing:-.025em;vertical-align:.08em}
 .press-intro{margin:28px 0;line-height:1.85;color:#364843;font-size:clamp(15px,1.2vw,18px)}
 .press-intro p{margin:0 0 10px}
 .press small{font-size:13px;color:#69716a}
@@ -62,8 +66,7 @@ body:has(.press-viewer[open]){overflow:hidden}
 @media(max-width:840px){
  .press{max-width:720px;grid-template-columns:100%;align-items:start;gap:0;padding:24px 20px;min-height:0}
  .press-profile{display:contents}
- .press-title img{width:76px}
- .press-title h1{font-size:34px}
+ .press-title .creator-chick{width:clamp(62px,21cqi,85px)}
  .press-title p{font-size:13px}
  .press-intro{margin:15px 0 18px;font-size:15px;line-height:1.65}
  .press-intro p{margin-bottom:4px}
@@ -100,3 +103,5 @@ body:has(.press-viewer[open]){overflow:hidden}
  .press-feature h2{min-height:0}
  .press-metrics{margin:10px 0 14px}
 }
+
+.press-intro p,#wo-project-materials p,.wo-explanation p,.file-text dd{white-space:pre-line;overflow-wrap:anywhere}

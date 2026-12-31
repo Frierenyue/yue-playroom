@@ -1,0 +1,179 @@
+@font-face{font-family:FolderSignature;src:url('./assets/fonts/caveat.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:FolderPixel;src:url('./assets/fonts/fusion-pixel-12px-proportional-zh_hans.ttf.woff2') format('woff2');font-display:swap}
+@font-face{font-family:FolderHand;src:url('./assets/fonts/long-cang.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:FolderLettering;src:url('./assets/fonts/bangers.woff2') format('woff2');font-weight:400;font-display:swap}
+:is(#personal-folder-stage,.mini-archive){--folder-kraft:#c9a57f;--folder-ink:#141310;--folder-red:#a13225;--folder-paper:#f3f1eb;--folder-lime:#c2ff44;position:absolute;inset:0;z-index:12;overflow:hidden;background:#fff;perspective:1600px;touch-action:none;color:var(--folder-ink);user-select:none;-webkit-user-select:none;cursor:grab}
+:is(#personal-folder-stage,.mini-archive) *{box-sizing:border-box}
+:is(#personal-folder-stage,.mini-archive):active{cursor:grabbing}
+:is(#personal-folder-stage,.mini-archive) #folder-object{position:absolute;left:50%;top:50%;width:340px;height:500px;margin:-250px 0 0 -170px;transform-style:preserve-3d;will-change:transform}
+:is(#personal-folder-stage,.mini-archive) .folder-kraft{background-color:var(--folder-kraft);background-image:url('./assets/folder-kraft.svg');background-size:100% 100%;box-shadow:inset 0 1px 2px #f6dfbf,inset 1px 0 2px #8e6b4866,inset -1px -1px 2px #73543988}
+:is(#personal-folder-stage,.mini-archive) .folder-front,:is(#personal-folder-stage,.mini-archive) .folder-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d;transform-origin:50% 0}
+/* The two faces meet at a 4px seal and spread to a 74px gusset at the base. */
+:is(#personal-folder-stage,.mini-archive) .folder-front{transform:translateZ(2px) rotateX(4deg);border-radius:2px 2px 1px 1px}
+:is(#personal-folder-stage,.mini-archive) .folder-front:after{content:'';position:absolute;left:0;right:0;bottom:23px;height:2px;background:#f7d6ac36;box-shadow:0 1px 1px #80603e22}
+:is(#personal-folder-stage,.mini-archive) .folder-back{transform:rotateY(180deg) translateZ(2px) rotateX(4deg)}
+:is(#personal-folder-stage,.mini-archive) .folder-edge{position:absolute;backface-visibility:hidden;background:linear-gradient(90deg,#a9815c,#c19a73 47%,#97704e 49%,#ddbd96 52%,#b98f66),url('./assets/folder-kraft.svg') center/cover;background-blend-mode:multiply;box-shadow:inset 0 0 1px #70503666}
+:is(#personal-folder-stage,.mini-archive) .edge-left,:is(#personal-folder-stage,.mini-archive) .edge-right{top:0;width:74px;height:498.8px;clip-path:polygon(47.3% 0,52.7% 0,100% 100%,0 100%)}
+:is(#personal-folder-stage,.mini-archive) .edge-left{left:-37px;transform:rotateY(-90deg)}
+:is(#personal-folder-stage,.mini-archive) .edge-right{right:-37px;transform:rotateY(90deg)}
+:is(#personal-folder-stage,.mini-archive) .edge-bottom{top:461.8px;left:0;width:340px;height:74px;transform:rotateX(-90deg);background:linear-gradient(#a8815f,#bf9974 46%,#93704e 50%,#caa680 54%,#b38d66)}
+:is(#personal-folder-stage,.mini-archive) .edge-top{top:-2px;left:0;width:340px;height:4px;transform:rotateX(90deg);background:#b9966f}
+:is(#personal-folder-stage,.mini-archive) .folder-ground-shadow{position:absolute;left:50%;top:calc(50% + 270px * var(--folder-scale,1));width:240px;height:17px;margin-left:-120px;background:radial-gradient(ellipse,#3c27283b,transparent 68%);filter:blur(5px);transform:scale(var(--folder-scale,1));pointer-events:none}
+:is(#personal-folder-stage,.mini-archive) .folder-corner-label{position:absolute;left:24px;top:19px;width:131px;height:37px;background:#f2ebda;color:#84382d;border:1px solid #ddd0b8;padding:5px 8px;clip-path:polygon(5% 0,92% 0,100% 36%,100% 100%,0 100%,0 5%);transform:rotate(4deg);font:italic 9px Georgia,serif;box-shadow:1px 2px 2px #74503420}
+:is(#personal-folder-stage,.mini-archive) .folder-corner-label b{display:inline-block;font-size:16px;font-weight:400;padding:7px 0 0 1px}
+:is(#personal-folder-stage,.mini-archive) .folder-corner-label small{position:absolute;right:8px;top:8px;font:5px/1.5 Arial,sans-serif;border-left:1px solid #c2b6a0;padding-left:8px;color:#5a5145}
+:is(#personal-folder-stage,.mini-archive) .folder-shipping{position:absolute;left:17px;right:17px;top:72px;height:164px;border-radius:5px 9px 6px 4px;background:var(--folder-paper) url('./assets/folder-paper-wrinkled.png') center/100% 100%;border:1px solid #b4afa3;box-shadow:0 1px 2px #493c384d,inset 0 0 4px #b4aaa638;padding:8px 10px;color:#171716;transform:rotate(1deg);overflow:hidden}
+:is(#personal-folder-stage,.mini-archive) .shipping-head{height:32px;display:flex;align-items:flex-start;gap:7px;border-bottom:1px solid #929086;padding-bottom:4px;font-family:Arial,sans-serif}
+:is(#personal-folder-stage,.mini-archive) .shipping-head>strong{font:900 26px/.9 'Arial Black',Arial,sans-serif;letter-spacing:-1.5px;text-transform:uppercase;white-space:nowrap}
+:is(#personal-folder-stage,.mini-archive) .shipping-head>span:nth-child(2){font-size:5px;line-height:1.3;margin-top:2px}
+:is(#personal-folder-stage,.mini-archive) .shipping-head>b{font-size:13px;font-weight:500;border:1px solid #aaa59b;padding:2px;margin-left:auto;line-height:1.2}
+:is(#personal-folder-stage,.mini-archive) .shipping-globe{width:23px;height:23px;flex-shrink:0}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .shipping-globe svg,:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-globe svg,:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-globe svg{width:100%;height:100%;stroke:currentColor;stroke-width:2;fill:none}
+:is(#personal-folder-stage,.mini-archive) .shipping-sub{display:flex;justify-content:space-between;align-items:center;height:29px;border-bottom:1px solid #a7a198;font:6px/1.1 Arial,sans-serif}
+:is(#personal-folder-stage,.mini-archive) .shipping-sub>span:first-child{font-weight:700;font-size:8px}
+:is(#personal-folder-stage,.mini-archive) .shipping-sub em{font:6px/1.1 Georgia,serif;color:#a0473a;border:1px solid #bda698;padding:3px;text-align:center;transform:rotate(-2deg)}
+:is(#personal-folder-stage,.mini-archive) .shipping-title{display:flex;align-items:center;gap:8px;margin-top:5px;height:39px}
+:is(#personal-folder-stage,.mini-archive) .shipping-title h2{margin:0;flex-shrink:0;font:900 30px/1.15 'Songti SC','STSong','SimSun',serif;letter-spacing:-1px;color:#171716}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .folder-barcode{display:block;height:29px;background:repeating-linear-gradient(90deg,#131210 0 1px,transparent 1px 2px,#131210 2px 4px,transparent 4px 6px,#131210 6px 7px,transparent 7px 8px,#131210 8px 11px,transparent 11px 14px,#131210 14px 15px,transparent 15px 17px,#131210 17px 20px,transparent 20px 22px);flex:1}
+:is(#personal-folder-stage,.mini-archive) .shipping-caption{display:flex;justify-content:space-between;font:6px/1.1 Arial,sans-serif;letter-spacing:1px;border-bottom:1px solid #aaa397;padding-bottom:4px}
+:is(#personal-folder-stage,.mini-archive) .shipping-caption span:last-child{font-size:5px;letter-spacing:.4px}
+:is(#personal-folder-stage,.mini-archive) .shipping-footer{display:flex;justify-content:space-between;align-items:center;padding-top:4px;font-family:Arial,sans-serif}
+:is(#personal-folder-stage,.mini-archive) .shipping-footer small{font-size:5px;line-height:1.3}
+:is(#personal-folder-stage,.mini-archive) .shipping-footer>span{font-size:20px;line-height:1}
+:is(#personal-folder-stage,.mini-archive) .folder-ledger{position:absolute;left:24px;right:28px;top:252px;height:187px;border:1.7px solid var(--folder-red);color:var(--folder-red);transform:rotate(.6deg);font:8px/1.25 'Songti SC','SimSun',serif}
+:is(#personal-folder-stage,.mini-archive) .ledger-head,:is(#personal-folder-stage,.mini-archive) .ledger-row{display:grid;grid-template-columns:32px 1fr 42px 44px;height:16.8px;border-bottom:.7px solid #a13225b0}
+:is(#personal-folder-stage,.mini-archive) .ledger-head{height:18px;font-size:9px;letter-spacing:1px;font-weight:600;text-align:center}
+:is(#personal-folder-stage,.mini-archive) .ledger-head>span,:is(#personal-folder-stage,.mini-archive) .ledger-row>span{display:flex;align-items:center;justify-content:center;border-right:.7px solid #a13225b0}
+:is(#personal-folder-stage,.mini-archive) .ledger-head>span:last-child,:is(#personal-folder-stage,.mini-archive) .ledger-row>span:last-child{border:0}
+:is(#personal-folder-stage,.mini-archive) .ledger-row:last-child{border-bottom:0}
+:is(#personal-folder-stage,.mini-archive) .ledger-writing{font:400 20.5px/1 FolderHand,cursive;color:#554235;letter-spacing:.2px;transform:translate(-8px,-1px) rotate(-3deg)}
+:is(#personal-folder-stage,.mini-archive) .ledger-row:nth-child(3) .ledger-writing{transform:translate(-3px,1px) rotate(1.5deg);letter-spacing:1.5px}
+:is(#personal-folder-stage,.mini-archive) .ledger-row:nth-child(4) .ledger-writing{transform:translate(-6px,0) rotate(-2deg);letter-spacing:.7px}
+:is(#personal-folder-stage,.mini-archive) .ledger-mark{font:400 21px/1 FolderHand,cursive;color:#5e493a;transform:rotate(7deg)}
+:is(#personal-folder-stage,.mini-archive) .folder-ledger-foot{position:absolute;top:447px;left:27px;right:32px;display:flex;align-items:center;justify-content:space-between;font:10px/1.4 'Songti SC',serif;color:#9f3022}
+:is(#personal-folder-stage,.mini-archive) .folder-ledger-foot b{display:inline-block;background:none;color:#edff43;font:400 20px/.9 FolderLettering,cursive;letter-spacing:.2px;text-shadow:.6px .7px #8d9440;transform:rotate(-4deg) skewX(-5deg);margin-left:2px}
+:is(#personal-folder-stage,.mini-archive) .folder-front-mark{position:absolute;left:165px;bottom:3px;font-size:25px;line-height:1;color:#fff7e7;text-shadow:-1px 1px 0 #1b1b18,1px -1px 0 #1b1b18}
+:is(#personal-folder-stage,.mini-archive) .folder-tiny-label{position:absolute;right:30px;bottom:5px;width:72px;height:29px;background:#eae6dc;padding:3px 5px;color:#1c1c1b;transform:rotate(-5deg);border:1px solid #b7a99a}
+:is(#personal-folder-stage,.mini-archive) .folder-tiny-label strong{font:900 10px/.9 Arial,sans-serif;text-transform:uppercase;display:block;text-align:center}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .folder-tiny-label .folder-barcode{height:9px;margin-top:3px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .folder-cloth,:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-cloth{position:absolute;background:repeating-linear-gradient(0deg,#e11226 0 1px,#c50d1d 1px 2px);color:#fff;border:1px solid #ad1220;box-shadow:1px 1px 2px #70463b77,inset 2px 0 #f4565a55;font:900 23px/1 'Arial Black',Arial,sans-serif;letter-spacing:-1.3px;text-shadow:0 1px #ff8f8d80;display:grid;place-items:center;text-transform:uppercase}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .folder-cloth:after,:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-cloth:after{content:'';position:absolute;inset:4px;border:1px dashed #ffb9aa55}
+:is(#personal-folder-stage,.mini-archive) .front-cloth{right:-78px;top:137px;width:119px;height:39px;transform:rotate(90deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .folder-snack{position:absolute;width:66px;height:111px;background:#ef0022;border:1px solid #c30c20;box-shadow:1px 2px 1px #56202555;transform:rotate(-7deg);overflow:hidden;clip-path:polygon(0 2%,98% 0,100% 97%,2% 100%);color:#fff}
+:is(#personal-folder-stage,.mini-archive) .folder-front>.folder-snack{right:19px;top:337px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .folder-snack:after{content:'';position:absolute;inset:0;background:linear-gradient(93deg,#fff8,transparent 8% 89%,#8400195c 95%,#fff3);pointer-events:none}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .folder-snack>b{position:absolute;left:3px;right:3px;top:7px;font:italic 900 13.5px/.9 'Arial Black',Arial,sans-serif;letter-spacing:-1.3px;text-align:center;transform:rotate(-4deg);text-shadow:1px 1px #9c0220;text-transform:uppercase}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .snack-bubble{position:absolute;right:3px;top:30px;width:25px;height:36px;padding:5px 3px;background:#ffed2a;border-radius:50%;color:#171718;font:900 5px/.95 Arial,sans-serif;transform:rotate(8deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .folder-snack img{position:absolute;left:-7px;top:38px;width:63px;height:63px;transform:rotate(-10deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .snack-crunch{position:absolute;right:2px;bottom:11px;width:25px;height:27px;background:#fff;color:#ed162e;font:900 6px/.9 Arial,sans-serif;padding-top:8px;text-align:center;clip-path:polygon(50% 0,60% 15%,78% 4%,78% 23%,99% 24%,85% 41%,100% 57%,81% 63%,86% 85%,64% 81%,53% 100%,42% 82%,19% 91%,20% 67%,0 62%,14% 45%,2% 25%,24% 24%,28% 4%,42% 18%)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .snack-spark{position:absolute;left:8px;top:26px;font-size:14px;color:#ffe82e;transform:rotate(20deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .folder-snack .folder-barcode{position:absolute;right:6px;bottom:4px;width:18px;height:7px}
+:is(#personal-folder-stage,.mini-archive) .folder-pocket{position:absolute;z-index:3;inset:0;border-radius:13px 13px 1px 1px}
+:is(#personal-folder-stage,.mini-archive) .folder-pocket:before{content:'';position:absolute;left:16px;right:16px;top:0;height:4px;border-radius:50%;box-shadow:0 1px 4px #412b1d99;background:#755335}
+:is(#personal-folder-stage,.mini-archive) #folder-flap{position:absolute;z-index:6;left:0;top:0;width:340px;height:97px;border-radius:2px 2px 18px 18px;transform-origin:50% 0;transform-style:preserve-3d;background-size:100% 515%;box-shadow:0 3px 3px #6f503f44,inset 0 -1px #86644388}
+:is(#personal-folder-stage,.mini-archive) .folder-button{position:absolute;width:42px;height:42px;background:#eee9df;border-radius:50%;border:1px solid #c2b7a5;box-shadow:0 1px 2px #6f5a464d,inset 0 0 3px #fff}
+:is(#personal-folder-stage,.mini-archive) .folder-button:after{content:'';position:absolute;left:14px;top:14px;width:12px;height:12px;background:#2b2520;border:1px solid #fbf1dc;border-radius:50%;box-shadow:inset 0 1px 2px #0008}
+:is(#personal-folder-stage,.mini-archive) .flap-button{left:149px;top:30px}
+:is(#personal-folder-stage,.mini-archive) .pocket-button{left:149px;top:119px}
+:is(#personal-folder-stage,.mini-archive) #folder-string{position:absolute;z-index:7;left:0;top:0;width:340px;height:200px;overflow:visible;pointer-events:none;fill:none;stroke:#eee5cf;stroke-width:1.8;filter:drop-shadow(1px 1px 1px #6b543db3)}
+:is(#personal-folder-stage,.mini-archive) .shipping-back{left:27px;right:auto;top:186px;width:141px;height:281px;padding:10px 8px;transform:rotate(-1deg);border-radius:4px 14px 5px 4px}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-head{height:37px;flex-wrap:wrap;gap:3px;border:0}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-head>strong{font-size:25px;letter-spacing:-1.5px}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-head>span:nth-child(2){font-size:5px;position:absolute;top:44px;left:10px}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-head>b{position:absolute;right:8px;top:42px;font-size:8px;border:0}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-globe{position:absolute;right:11px;top:61px;width:13px;height:13px}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-sub{height:37px;border-bottom:1px solid #aaa198}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-sub>span{visibility:hidden}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-sub em{font-size:8px;position:absolute;right:9px;top:86px;writing-mode:vertical-rl;padding:5px 2px}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-title{height:91px;display:block;position:relative;margin-top:10px}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-title h2{width:85px;white-space:normal;font-size:32px;letter-spacing:2px;line-height:1.05;overflow-wrap:anywhere}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .shipping-back .shipping-title .folder-barcode{position:absolute;left:0;right:0;top:117px;height:27px}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-caption{display:block;height:28px;padding-top:2px;letter-spacing:.7px;line-height:1.3}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-caption span:last-child{position:absolute;top:244px;left:11px}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-footer{position:absolute;left:10px;right:10px;bottom:9px}
+:is(#personal-folder-stage,.mini-archive) .shipping-back .shipping-footer>span{font-size:14px}
+:is(#personal-folder-stage,.mini-archive) .folder-stamp{position:absolute;top:172px;right:34px;border:1px solid #a84935;box-shadow:inset 0 0 0 3px #cdae86,inset 0 0 0 4px #ae4e39;padding:7px 8px;font:18px/1.25 'Songti SC','SimSun',serif;color:#a64531;writing-mode:vertical-rl;letter-spacing:3px;transform:rotate(.5deg)}
+:is(#personal-folder-stage,.mini-archive) .folder-seam{position:absolute;inset:29px 19px 20px;border-left:1px solid #fff3cf33;border-right:1px solid #80603d33;border-bottom:1px solid #fff0d644}
+:is(#personal-folder-stage,.mini-archive) .back-cloth{left:-79px;top:126px;width:119px;height:39px;transform:rotate(90deg)}
+:is(#personal-folder-stage,.mini-archive) #folder-pull{position:absolute;z-index:1;left:19px;top:48px;width:302px;height:454px;background:#f3f1eb;box-shadow:0 0 3px #604b3b55}
+:is(#personal-folder-stage,.mini-archive) #folder-pull>.dossier-art{left:50%;top:50%;margin:-280px 0 0 -420px;transform:rotate(90deg) scale(.537);box-shadow:none;background:none}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) #folder-pull .dossier-paper{inset:0;background:#f3f1eb}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) #folder-pull .dossier-paper-stack,:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) #folder-pull .dossier-cloth{display:none}
+:is(#personal-folder-stage,.mini-archive) #folder-reveal{position:absolute;left:50%;top:50%;width:840px;height:560px;margin:-280px 0 0 -420px;opacity:0;transform:scale(var(--sheet-scale,1));pointer-events:none;will-change:transform,opacity}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-art{position:absolute;width:840px;height:560px;border-radius:31px 1px 1px 31px;background:var(--folder-kraft) url('./assets/folder-kraft.svg') center/100% 100%;box-shadow:inset 1px 0 1px #795e44,inset 4px 0 4px #7f5f3f66,inset -1px -1px 2px #7d5f4788,0 2px 3px #3d281c22}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-art:before{content:'';position:absolute;inset:15px 18px;border-right:1px solid #eee0bd55;border-left:1px solid #e7c7a744;pointer-events:none}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-paper-stack{position:absolute;inset:35px 37px 21px 51px;background:#e6e3dc;border:1px solid #c2b9ab;box-shadow:-3px -4px 0 #f1eee7,2px 2px 0 #ede9df,4px 4px 0 #dbd6ca;transform:rotate(.5deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-paper{position:absolute;inset:29px 45px 28px 45px;background:linear-gradient(105deg,#fff8 0,transparent 25% 70%,#c6c3bb33),var(--folder-paper);border:1px solid #e4e0d6;box-shadow:0 0 1px #9b8e7a;overflow:visible}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-paper:after{content:'';position:absolute;inset:0;background:linear-gradient(132deg,transparent 11px,#c4beb455 12px,transparent 14px) top left/35px 35px no-repeat,linear-gradient(-48deg,transparent 7px,#c4beb477 9px,#fff 10px,transparent 11px) bottom right/40px 35px no-repeat;pointer-events:none}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-profile{position:absolute;left:21px;top:20px;width:352px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-play{position:absolute;right:0;top:-11px;background:#20211b;color:#e5ed80;padding:2px 11px;font:bold 8px/1 Arial,sans-serif;transform:rotate(-1deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-name{margin:0;font:900 74px/.98 'Arial Black',Arial,sans-serif;letter-spacing:-5px;text-transform:uppercase;transform:scaleY(1.03);transform-origin:bottom left;color:#030303;white-space:nowrap}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-title{display:flex;align-items:baseline;gap:10px;white-space:nowrap;line-height:1.1}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-title strong{font:900 33px/1.1 'PingFang SC','Microsoft YaHei',sans-serif;letter-spacing:-1.7px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-title>span{font:900 17px/1 'Arial Narrow',Impact,Arial,sans-serif;letter-spacing:-.7px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-motto{font:11px/1.8 Arial,sans-serif;letter-spacing:2.5px;border-bottom:1px solid #aaa69b;padding:4px 0 6px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-row{display:flex;align-items:center;min-height:44px;border-bottom:1px solid #a19d94;gap:12px;color:#1f1c18}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-row>span:first-child{display:block;width:86px;flex-shrink:0;font:700 14px/1.25 'PingFang SC','Microsoft YaHei',sans-serif}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-row small{display:block;font:9px/1.3 Arial,sans-serif}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-row p{margin:0;font:17px/1.35 'Kaiti SC','STKaiti','KaiTi',serif;white-space:pre-line;overflow-wrap:anywhere}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-hand{font:600 30px/1 FolderSignature,FolderHand,cursive;transform:rotate(-3deg);letter-spacing:-1px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-details{position:absolute;left:21px;top:192px;width:352px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-skill-row{min-height:79px;align-items:flex-start;padding:10px 0}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-skills{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:5px;width:100%;font:11px/1.2 'Kaiti SC','STKaiti',serif}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-skills>span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-skills i{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid #33332b;font:700 19px/.8 'Bradley Hand',cursive;font-style:normal;flex-shrink:0}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-about{align-items:flex-start;padding:8px 0;min-height:75px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-about p{font-size:15px;line-height:1.35}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-footer{position:absolute;left:21px;bottom:14px;width:352px;display:flex;align-items:center;height:42px;gap:7px;font-family:Arial,sans-serif}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-globe{width:36px;height:36px;flex-shrink:0}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-footer b{display:block;font:900 15px/1 'Arial Narrow',Impact,Arial,sans-serif;text-transform:uppercase}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-footer small{display:block;font:7px/1.1 Arial,sans-serif}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-signature{margin-left:auto;flex-shrink:0;padding-left:15px;border-left:1px solid #929087;font:italic 900 25px/1.1 'Arial Black',Arial,sans-serif;letter-spacing:-1.2px;transform:rotate(-4deg);color:#17952a;-webkit-text-stroke:2px #fff;paint-order:stroke fill;filter:drop-shadow(1px 2px 0 #d6d2c5);text-transform:uppercase}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-sticker{position:absolute;left:270px;top:111px;z-index:5;transform:rotate(-2deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-sticker>.folder-snack{position:relative;width:83px;height:138px;transform:rotate(-7deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-sticker .folder-snack>b{font-size:17.5px;letter-spacing:-1.5px;top:9px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-sticker .snack-bubble{top:39px;right:3px;width:31px;height:45px;font-size:6px;padding:7px 5px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-sticker .folder-snack img{width:80px;height:80px;top:49px;left:-9px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-sticker .snack-spark{top:33px;font-size:18px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-sticker .snack-crunch{width:32px;height:34px;font-size:7px;padding-top:10px;bottom:14px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-poster-under{position:absolute;right:29px;top:18px;width:305px;height:456px;background:linear-gradient(90deg,#f36d58 0 5%,#ff8b79 5% 8%,#20201b 8% 92%,#d0ff51 92%);box-shadow:6px 5px 0 #ecece7,11px 8px 0 #171916;transform:rotate(-2.1deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-poster-under:after{content:'';position:absolute;left:25px;right:-8px;bottom:-7px;height:30px;background:#baff3a;transform:rotate(.5deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-poster{position:absolute;right:33px;top:15px;width:300px;height:447px;z-index:4;padding:13px 13px 10px;background:linear-gradient(90deg,#181a16,#060806 4%,#171a16 5%,#080a07 6% 94%,#42453d 95%,#111510 96%,#030503);box-shadow:3px 2px 2px #1b1a1570;transform:rotate(-2deg);clip-path:polygon(0 1%,1% 0,2% 1%,3% 0,4% 1%,5% 0,6% 1%,7% 0,8% 1%,9% 0,10% 1%,11% 0,12% 1%,13% 0,14% 1%,15% 0,16% 1%,17% 0,18% 1%,19% 0,20% 1%,21% 0,22% 1%,23% 0,24% 1%,25% 0,26% 1%,27% 0,28% 1%,29% 0,30% 1%,31% 0,32% 1%,33% 0,34% 1%,35% 0,36% 1%,37% 0,38% 1%,39% 0,40% 1%,41% 0,42% 1%,43% 0,44% 1%,45% 0,46% 1%,47% 0,48% 1%,49% 0,50% 1%,51% 0,52% 1%,53% 0,54% 1%,55% 0,56% 1%,57% 0,58% 1%,59% 0,60% 1%,61% 0,62% 1%,63% 0,64% 1%,65% 0,66% 1%,67% 0,68% 1%,69% 0,70% 1%,71% 0,72% 1%,73% 0,74% 1%,75% 0,76% 1%,77% 0,78% 1%,79% 0,80% 1%,81% 0,82% 1%,83% 0,84% 1%,85% 0,86% 1%,87% 0,88% 1%,89% 0,90% 1%,91% 0,92% 1%,93% 0,94% 1%,95% 0,96% 1%,97% 0,98% 1%,99% 0,100% 1%,100% 99%,99% 100%,98% 99%,97% 100%,96% 99%,95% 100%,94% 99%,93% 100%,92% 99%,91% 100%,90% 99%,89% 100%,88% 99%,87% 100%,86% 99%,85% 100%,84% 99%,83% 100%,82% 99%,81% 100%,80% 99%,79% 100%,78% 99%,77% 100%,76% 99%,75% 100%,74% 99%,73% 100%,72% 99%,71% 100%,70% 99%,69% 100%,68% 99%,67% 100%,66% 99%,65% 100%,64% 99%,63% 100%,62% 99%,61% 100%,60% 99%,59% 100%,58% 99%,57% 100%,56% 99%,55% 100%,54% 99%,53% 100%,52% 99%,51% 100%,50% 99%,49% 100%,48% 99%,47% 100%,46% 99%,45% 100%,44% 99%,43% 100%,42% 99%,41% 100%,40% 99%,39% 100%,38% 99%,37% 100%,36% 99%,35% 100%,34% 99%,33% 100%,32% 99%,31% 100%,30% 99%,29% 100%,28% 99%,27% 100%,26% 99%,25% 100%,24% 99%,23% 100%,22% 99%,21% 100%,20% 99%,19% 100%,18% 99%,17% 100%,16% 99%,15% 100%,14% 99%,13% 100%,12% 99%,11% 100%,10% 99%,9% 100%,8% 99%,7% 100%,6% 99%,5% 100%,4% 99%,3% 100%,2% 99%,1% 100%,0 99%)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-inner{height:100%;position:relative;border:1px solid #3b3d35;color:#f8f8ed;padding:16px 7px 10px;background:repeating-linear-gradient(13deg,#ffffff03 0 1px,transparent 1px 3px),repeating-linear-gradient(103deg,#ffffff03 0 1px,transparent 1px 3px),radial-gradient(ellipse at 110% 70%,#373c2c44,transparent 70%),linear-gradient(135deg,#11150f,#060806)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-inner:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(178deg,transparent 12%,#ffffff0b 13%,transparent 15% 56%,#ffffff08 58%,transparent 61%),linear-gradient(71deg,transparent 52%,#ffffff05 54%,transparent 57%)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-heading{display:flex;align-items:flex-end;gap:3px;height:38px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-heading strong{font:38px/1 FolderPixel,monospace;letter-spacing:-1px;white-space:nowrap;text-transform:uppercase}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-heading>span{font:8px/1.3 Arial,sans-serif;margin-left:auto}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-subtitle{font:16px/1 FolderPixel,monospace;color:#dded75;margin:10px 0 0}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-computer{position:absolute;left:2px;top:107px;width:260px;height:240px;object-fit:contain}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-footer{position:absolute;left:8px;bottom:13px;right:7px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-footer>b{font:15px/1.1 FolderPixel,monospace;display:block}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-footer p{font:7px/1.35 FolderPixel,monospace;letter-spacing:.3px;margin:7px 0 0}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .poster-globe{position:absolute;right:7px;bottom:4px;width:28px;height:28px}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-clip{position:absolute;right:270px;top:-13px;width:33px;height:99px;z-index:7;transform:rotate(-6deg);filter:drop-shadow(1px 2px 1px #1117)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-clip svg{width:100%;height:100%;fill:none;stroke:#e3e5df;stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(1px 0 .2px #41443d)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-smile{position:absolute;right:-24px;top:45px;width:52px;height:66px;background:#ffed50;z-index:3;transform:rotate(-6deg);box-shadow:2px 1px 2px #9b854e55;padding:5px 1px;clip-path:polygon(0 0,93% 0,100% 90%,89% 100%,0 100%)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-smile svg{width:100%;height:100%;fill:none;stroke:#514c1f;stroke-width:2;stroke-linecap:round}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-blue-stamp{position:absolute;right:280px;bottom:20px;width:42px;height:49px;background:#59b9ef;color:#134f72;font:23px/.72 FolderPixel,monospace;padding:5px 6px;letter-spacing:-2px;transform:rotate(1deg)}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-fineprint{position:absolute;right:10px;bottom:14px;text-align:right;font:6px/1.25 Arial,sans-serif;text-transform:uppercase}
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-cloth{bottom:-31px;left:172px;width:170px;height:40px;font-size:28px;z-index:-1;letter-spacing:-1.6px}
+:is(#personal-folder-stage,.mini-archive) .folder-decoration{position:absolute;pointer-events:none;transition:opacity .35s ease;z-index:-1}
+:is(#personal-folder-stage,.mini-archive) .decoration-right{top:calc(50% - 260px * var(--folder-scale,1));left:calc(50% + 250px * var(--folder-scale,1));width:170px;height:230px;transform:rotate(-12deg) scale(var(--folder-scale,1));transform-origin:top left;background:#ffea30;border-radius:48% 48% 42% 40%;padding:32px 23px;font:900 30px/.96 'Arial Black',Arial,sans-serif;letter-spacing:-1.7px}
+:is(#personal-folder-stage,.mini-archive) .decoration-right:after{content:'';position:absolute;bottom:30px;left:-16px;width:39px;height:38px;background:#ffea30;clip-path:polygon(100% 0,100% 100%,0 100%);transform:rotate(12deg)}
+:is(#personal-folder-stage,.mini-archive) .decoration-left{left:calc(50% - 390px * var(--folder-scale,1));top:calc(50% + 115px * var(--folder-scale,1));width:150px;height:180px;transform:rotate(-16deg) scale(var(--folder-scale,1));transform-origin:top left;font:italic 900 29px/.95 'Bradley Hand','Marker Felt','Segoe Print',cursive;letter-spacing:-1px}
+:is(#personal-folder-stage,.mini-archive) .decoration-left>span:first-child{display:block;transform:rotate(-7deg)}
+:is(#personal-folder-stage,.mini-archive) .decoration-left>i{position:absolute;top:65px;left:28px;font:60px/.8 Georgia,serif;transform:rotate(20deg)}
+:is(#personal-folder-stage,.mini-archive) .decoration-chick{position:absolute;right:5px;bottom:12px;display:block;width:61px;height:61px;background:#bdff29;border-radius:50%;border:1px solid #8aa833;box-shadow:inset 0 0 7px #efffb0}
+:is(#personal-folder-stage,.mini-archive) .decoration-chick img{width:100%;height:100%;transform:rotate(9deg)}
+:is(#personal-folder-stage,.mini-archive) #folder-hint{position:absolute;bottom:27px;left:0;right:0;text-align:center;margin:0;color:#938b7d;font:11px/1.6 'PingFang SC','Microsoft YaHei',sans-serif;letter-spacing:2px;pointer-events:none;transition:opacity .25s ease}
+:is(#personal-folder-stage,.mini-archive) #folder-hint span{margin:0 10px}
+:is(#personal-folder-stage,.mini-archive) .folder-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:is(#personal-folder-stage,.mini-archive):not([data-phase="closed"]) .folder-decoration,:is(#personal-folder-stage,.mini-archive):not([data-phase="closed"]) #folder-hint{opacity:0}
+:is(#personal-folder-stage,.mini-archive)[data-phase="laid-out"] .folder-ground-shadow,:is(#personal-folder-stage,.mini-archive)[data-phase="expanding"] .folder-ground-shadow{opacity:0}
+@media(max-width:1100px){:is(#personal-folder-stage,.mini-archive) .folder-decoration{display:none}}
+@media(max-width:760px){:is(#personal-folder-stage,.mini-archive) #folder-hint{bottom:27px;font-size:10px;letter-spacing:1px}}
+@media(prefers-reduced-motion:reduce){:is(#personal-folder-stage,.mini-archive) .folder-decoration,:is(#personal-folder-stage,.mini-archive) #folder-hint{transition:none}}
+
+:is(:is(#personal-folder-stage,.mini-archive),.dossier-card) .dossier-photo{display:block;width:100%;height:100%;object-fit:contain;background:#11150f;pointer-events:none}
+.dossier-card .dossier-photo-edit{position:absolute;left:28px;right:28px;bottom:30px;z-index:8;padding:10px 8px;border:1px solid #d4e8a2;border-radius:5px;background:#e8f2d8ed;color:#293323;font:600 17px/1.3 'PingFang SC',sans-serif;pointer-events:auto;cursor:pointer}
+.dossier-card .dossier-name-edit{margin-left:auto;padding:4px 6px;font:18px/1 sans-serif;color:#756650;pointer-events:auto;cursor:pointer;flex-shrink:0}

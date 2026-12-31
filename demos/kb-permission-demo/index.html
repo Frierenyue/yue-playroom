@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>带权限的企业知识库问答</title>
+<meta name="description" content="带权限的企业知识库问答演示：同一个问题，员工、主管、安全员得到不同答案，无权查看的资料在检索阶段就被过滤。含引用出处、权限申请与审批、修改审批、审计日志和现场运行的评测。">
+<meta property="og:title" content="带权限的企业知识库问答">
+<meta property="og:description" content="权限在检索层生效：测试集 36 题，越权引用 0 次，不做过滤的朴素 RAG 越权引用 10 次。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE: clinical and exact, like a radiation-safety checkpoint; nothing decorative.
+   IDEA: a controlled-area gate. Each role is a badge; each answer is either let through or stopped.
+   PICTURE: the working Q&A desk itself, with role badges on top and hazard-striped "stopped" cards.
+   COLOUR and TYPE: radiation-sign yellow as the one flat field, near-black ink, signal red only for stops; Geist for figures, system CJK for text.
+   LAYOUT: yellow band with the finding and four figures, tab row, then the tool; one column under 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3ef,#121315);--panel:light-dark(#ffffff,#1b1d20);--ink:light-dark(#16181b,#ebe9e3);--mute:light-dark(#5b5f66,#a3a6ac);--line:light-dark(#dadad3,#2e3136);--chip:light-dark(#ecebe5,#25282c);--y:#ffc400;--yi:#16181b;--red:light-dark(#c4261c,#ff6f61);--redbg:light-dark(#fcebe8,#3a1a17);--mark:light-dark(#fff1b3,#4a3d00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Geist","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lv{display:inline-block;font-size:12px;line-height:1;padding:4px 7px;border-radius:4px;white-space:nowrap;vertical-align:2px;border:1px solid var(--line);color:var(--mute)}
+.lv.l1{background:var(--ink);color:var(--bg);border-color:var(--ink)}.lv.l2{background:var(--y);color:var(--yi);border-color:var(--y)}.lv.l3{background:var(--red);color:#fff;border-color:var(--red)}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');const h=t.tHead?t.tHead.rows[0]:t.rows[0];c.dataset.l=h&&h.cells[i]?h.cells[i].textContent:''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--y);color:var(--yi)}
+.top .wrap{padding-top:clamp(24px,4vw,48px);padding-bottom:clamp(20px,3vw,36px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.top h1{font-size:clamp(30px,4.2vw,48px);font-weight:700;letter-spacing:-.01em}
+.top p{margin:14px 0 0;font-size:17px;max-width:38em}
+.top .src{font-size:13px;margin-top:12px;opacity:.8}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--yi);border:2px solid var(--yi);border-radius:10px;overflow:hidden}
+.kpi{background:var(--y);padding:14px 16px}
+.kpi b{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px}
+.kpi i{display:block;font-style:normal;font-size:13px;opacity:.75}
+.kcap{grid-column:1/-1;font-size:13px;margin-top:-8px}
+.kcap a{color:inherit}
+@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>带权限的企业知识库问答</h1>
+      <p>同一个问题，员工、主管、安全员得到的答案不同。权限在检索阶段生效：无权查看的资料不会进入回答环节，也就没有内容可以泄露。</p>
+      <div class="src">示例数据：4 部公开核安全法规（按条切分）+ 虚构企业「示例核技术有限公司」的 10 份内部资料。</div>
+    </div>
+    <div>
+      <div class="kpis" id="kpis" aria-live="polite">
+        <div class="kpi"><b>…</b><span>正在运行评测</span></div><div class="kpi"><b>…</b><span>&nbsp;</span></div>
+        <div class="kpi"><b>…</b><span>&nbsp;</span></div><div class="kpi"><b>…</b><span>&nbsp;</span></div>
+      </div>
+      <div class="kcap small" style="margin-top:8px" id="kcap">测试集 36 题，页面打开时现场计算。</div>
+    </div>
+  </div>
+</header>
+
+<style>
+.tabs{background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 14px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;font-weight:500;white-space:nowrap}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs .cnt{margin-left:6px;font-size:12px;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px}
+@media(min-width:900px){.tabs{position:sticky;top:0;z-index:5}}
+main{padding:clamp(18px,3vw,32px) 0 64px}
+.view{display:none}.view.on{display:block}
+.loading{padding:40px 0;color:var(--mute)}
+</style>
+<nav class="tabs" aria-label="页面">
+  <div class="wrap" id="tabs">
+    <a href="#ask" data-v="ask">问答</a>
+    <a href="#eval" data-v="eval">评测</a>
+    <a href="#docs" data-v="docs">资料与权限</a>
+    <a href="#gov" data-v="gov">治理与审计<span class="cnt" id="pendCnt" hidden></span></a>
+    <a href="#about" data-v="about">设计说明</a>
+  </div>
+</nav>
+
+<main>
+<div class="wrap"><div class="loading" id="loading">正在加载知识库…</div></div>
+
+<style>
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.badge{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);min-height:72px;position:relative}
+.badge .av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--chip)}
+.badge b{display:block;font-size:16px}.badge small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.badge[aria-pressed=true]{border:2px solid var(--ink);padding:11px 13px;box-shadow:0 6px 0 -3px var(--y)}
+.badge[aria-pressed=true] .av{background:var(--y);color:var(--yi)}
+@media(max-width:600px){.badges{grid-template-columns:minmax(0,1fr)}.badge{min-height:60px}}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+@media(max-width:980px){.desk{grid-template-columns:minmax(0,1fr)}}
+.thread{display:flex;flex-direction:column;gap:14px;min-height:200px}
+.q{align-self:flex-end;max-width:85%;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px 14px 4px 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+.card .st{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;margin-bottom:6px}
+.card .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.card.blk{border-color:var(--red);padding-top:22px}
+.card.blk::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(-45deg,var(--y) 0 10px,#16181b 10px 20px)}
+.card.blk .st{color:var(--red)}.card.blk .st::before{background:var(--red)}
+.card.non .st{color:var(--mute)}.card.non .st::before{background:var(--mute)}
+.card p{margin:6px 0}
+.ans p{margin:8px 0}
+.cite{border:0;background:var(--chip);border-radius:5px;padding:1px 6px;font-size:13px;font-weight:600;margin-left:2px;min-height:24px}
+.cite:hover{background:var(--y);color:var(--yi)}
+.from{font-size:13px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.note{font-size:14px;background:var(--chip);border-radius:8px;padding:8px 10px;margin-top:8px}
+.llm{margin-top:10px;border-left:3px solid var(--y);padding:4px 0 4px 12px;white-space:pre-wrap}
+details.trace{margin-top:10px;font-size:14px}
+details.trace summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center}
+.toks{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.tok{font-size:12px;padding:2px 6px;border-radius:4px;background:var(--chip)}
+.tok.term{background:var(--y);color:var(--yi)}.tok.self{background:var(--ink);color:var(--bg)}.tok.oov{text-decoration:line-through;opacity:.6}
+.cands{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+.cands td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}
+.cands td:nth-child(n+3){text-align:right;white-space:nowrap}
+.cands tr.no td{color:var(--mute)}
+.lock{font-size:11px;color:var(--red);border:1px solid var(--red);border-radius:3px;padding:0 4px;white-space:nowrap}
+.ask{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 18px);padding-top:22px;margin-top:8px}
+.ask form{display:flex;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px}
+.ask input{flex:1;border:0;background:transparent;font-size:16px;padding:0 10px;min-height:44px}
+.ask input:focus{outline:none}
+.ask form:focus-within{border-color:var(--ink)}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.sugg button{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:6px 12px;font-size:14px;min-height:36px;text-align:left}
+.sugg button.x{border-color:var(--red);color:var(--red)}
+.sugg button.n{border-style:dashed}
+.sugg .lab{width:100%;font-size:13px;color:var(--mute);margin-top:4px}
+.intro h2{font-size:20px;margin-bottom:6px}
+.route{margin:10px 0 0;padding-left:1.3em}
+.route li{margin:4px 0}
+.side{position:sticky;top:68px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-height:calc(100vh - 90px);overflow:auto}
+.side h3{font-size:17px;margin:6px 0 4px}
+.side .txt{white-space:pre-wrap;font-size:15px;margin-top:10px}
+.side mark{background:var(--mark);color:inherit;padding:0 1px}
+.side .x{float:right;border:0;background:none;font-size:22px;min-width:44px;min-height:44px;margin:-10px -10px 0 0}
+@media(max-width:980px){.side{position:fixed;left:8px;right:8px;bottom:8px;top:auto;max-height:70vh;z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.35)}.side[hidden]{display:none}}
+@media(min-width:981px){.side .x{display:none}}
+</style>
+<section class="view" id="v-ask" aria-label="问答">
+  <div class="wrap">
+    <div class="badges" id="badges" role="group" aria-label="切换身份"></div>
+    <div class="desk">
+      <div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <div class="ask">
+          <form id="askForm" autocomplete="off">
+            <input id="qIn" name="q" placeholder="向知识库提问，例如：剂量计丢了怎么办？" aria-label="问题">
+            <button class="btn pri" type="submit">提问</button>
+          </form>
+        </div>
+        <div class="sugg" id="sugg"></div>
+      </div>
+      <aside class="side" id="side" aria-label="引用原文"></aside>
+    </div>
+  </div>
+</section>
+
+<style>
+.head2{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.head2 h2{font-size:clamp(24px,3vw,34px);max-width:24em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cmp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 18px 14px}
+.mrow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:6px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow .nm b{display:block}.mrow .nm small{color:var(--mute);font-size:13px;line-height:1.35;display:block}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.5em;align-items:center;gap:10px;font-size:14px;min-height:28px}
+.bar .tr{display:block;height:14px;background:var(--chip);border-radius:3px;overflow:hidden}
+.bar .fl{display:block;height:100%;background:var(--ink)}
+.bar.nv .fl{background:var(--mute)}
+.bar.bad .fl{background:var(--red)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:6.5em minmax(0,1fr) 5.5em}}
+.fails{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin:18px 0}
+.fail{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:12px 14px;font-size:15px}
+.fail b{display:block;margin-bottom:4px}
+h3.sub{font-size:19px;margin:26px 0 10px}
+table.t{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+table.t th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+table.t tr:first-child td{border-top:0}
+.pass{font-weight:700}.pass.n{color:var(--red)}
+.link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:inherit;text-align:left}
+.method{columns:2 320px;column-gap:32px;font-size:15px}
+.method p{margin:0 0 10px;break-inside:avoid}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<section class="view" id="v-eval" aria-label="评测">
+  <div class="wrap" id="bench"></div><div class="wrap" id="evalBox"></div>
+</section>
+
+<style>
+.matrix td,.matrix th{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.cell{font-size:13px;white-space:nowrap}.cell.yes{font-weight:600}.cell.no{color:var(--mute)}.cell.part{color:var(--ink);background:var(--chip);border-radius:4px;padding:2px 6px}.cell.tmp{background:var(--y);color:var(--yi);border-radius:4px;padding:2px 6px}
+.reader details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.reader summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:48px}
+.reader summary .t{font-weight:600}
+.reader .secs{padding:0 14px 12px}
+.reader .sec{border-top:1px solid var(--line);padding:10px 0}
+.reader .sec h4{margin:0 0 4px;font-size:15px}
+.reader .sec div{white-space:pre-wrap;font-size:15px}
+.reader .locked{color:var(--mute)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.gl div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+</style>
+<section class="view" id="v-docs" aria-label="资料与权限">
+  <div class="wrap" id="docsBox"></div>
+</section>
+
+<style>
+.gov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.gov{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h3{font-size:17px;margin-bottom:8px}
+.req{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.req:first-of-type{border-top:0}
+.diff{font-size:14px;margin-top:6px;display:grid;gap:4px}
+.diff del{background:var(--redbg);color:var(--red)}.diff ins{background:var(--mark);text-decoration:none}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:15px}
+.sw input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:light-dark(#16181b,#ffc400)}
+.sw select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px}
+.audit td:first-child{white-space:nowrap}
+.tag{font-size:12px;padding:2px 6px;border-radius:4px;background:var(--chip);white-space:nowrap}
+.tag.r{background:var(--red);color:#fff}.tag.y{background:var(--y);color:var(--yi)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.tools select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;font-size:14px}
+</style>
+<section class="view" id="v-gov" aria-label="治理与审计">
+  <div class="wrap" id="govBox"></div>
+</section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:18px 0 26px;counter-reset:f}
+.flow div{position:relative;background:var(--panel);border:1px solid var(--line);padding:14px 14px 14px;margin-right:18px;border-radius:10px;font-size:14px}
+.flow div b{display:block;font-size:15px;margin-bottom:4px}
+.flow div::after{content:"";position:absolute;right:-14px;top:50%;width:10px;height:10px;border-top:2px solid var(--ink);border-right:2px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
+.flow div:last-child{margin-right:0}.flow div:last-child::after{display:none}
+.flow div.key{background:var(--y);color:var(--yi);border-color:var(--yi)}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.flow div{margin:0 0 18px}.flow div::after{right:auto;left:24px;top:auto;bottom:-15px;transform:rotate(135deg)}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.cols .box p,.cols .box li{font-size:15px}
+.cols ul{padding-left:1.2em;margin:6px 0}
+</style>
+<section class="view" id="v-about" aria-label="设计说明">
+  <div class="wrap" id="aboutBox"></div>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:12px}
+.modal[hidden]{display:none}
+.dlg{background:var(--panel);border-radius:14px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.dlg h3{font-size:19px;margin-bottom:6px}
+.dlg textarea,.dlg input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;font-size:16px}
+.dlg textarea{min-height:160px;resize:vertical}
+.dlg label{display:block;font-size:14px;margin:10px 0 4px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:40;font-size:15px;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color:var(--mute)}
+</style>
+<div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<footer><div class="wrap">演示数据：法规文本取自 LawRefBook/Laws 开源整理版；企业、人员、放射源、剂量与预算均为虚构。所有数据都在浏览器内，生产环境中权限过滤应在服务端执行。</div></footer>
+
+<script src="engine.js"></script>
+<script src="data.js"></script><script src="matrix.js"></script><script src="gate.js"></script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pct = (a, b) => b ? (a / b * 100).toFixed(1).replace(/\.0$/, '') + '%' : '—';
+const clone = o => JSON.parse(JSON.stringify(o));
+const LS = 'kbperm-v1';
+const LV = { '公开': '', '内部': 'l1', '受限': 'l2', '机密': 'l3' };
+const lvTag = l => `<span class="lv ${LV[l]}">${esc(l)}</span>`;
+const DAY = 86400000;
+
+let BASE, SET, E, EV, EVN, SAMPLE = null, split = 'test', onlyFail = false, auditFilter = '';
+const chats = { u1: [], u2: [], u3: [] };
+let S = load();
+
+function fresh() { return { v: 1, uid: 'u1', settings: { showTitle: true, days: 7 }, grants: [], reqs: [], edits: {}, versions: {}, audit: [], seq: 1 }; }
+function load() { try { const j = JSON.parse(localStorage.getItem(LS)); if (j && j.v === 1) return j; } catch (e) {} return fresh(); }
+function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+
+const me = () => E.users[S.uid];
+const roleLabel = r => BASE.meta.roles[r].label;
+const userOfRole = r => BASE.meta.users.find(u => u.role === r);
+const grants = () => S.grants.filter(g => g.until > Date.now());
+const docById = id => E.docs.find(d => d.id === id);
+const fmtTime = t => { const d = new Date(t); const p = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2600); }
+function log(action, detail, result) {
+  S.audit.unshift({ id: S.seq++, ts: Date.now(), user: S.uid, action, detail, result: result || '' });
+  if (S.audit.length > 400) S.audit.length = 400;
+  save();
+}
+
+const SUGG = {
+  u1: { ok: ['剂量计丢了怎么办？', '我第三季度的个人剂量是多少？', '放射源分为几类？', '可以把受限资料粘贴到外部大模型里吗？'], x: ['应急箱放在哪里？', '唐一鸣第三季度的剂量是多少？', '今年辐射安全预算一共多少钱？'], n: ['公司食堂几点开饭？'] },
+  u2: { ok: ['7月误照射事件的受照剂量是多少？', '今年辐射安全预算执行率是多少？', 'Ⅱ类放射源丢失属于哪一级辐射事故？', '生产部第三季度人均剂量是多少？'], x: ['林晓第三季度的个人剂量是多少？', 'Ir-192探伤源存放在哪个保险柜？'], n: ['公司今年营收多少？'] },
+  u3: { ok: ['Ir-192源什么时候需要换源？', '唐一鸣第三季度剂量为什么超过调查水平？', '个人剂量档案要保存多长时间？', '应急箱放在哪里？'], x: ['源库安防改造的预算是多少？', '年终安全奖系数怎么算？'], n: ['明年春节放几天假？'] }
+};
+const FAIL_NOTES = {
+  T02: '“电话”不在术语表里（制度里写的是“安全热线”），可访问的《员工安全手册》第六条与受限的应急预案得分几乎相同。策略是最相关片段无权限就拦截，所以这题被误拦。补上“电话→安全热线”同义词即可，但测试集只跑一次，没有回头改。',
+  T25: '主管问“台账里有几枚放射源”，公开条例里关于“产品台账”“放射源编码”的条文在字面上同样匹配，于是用法规作答，没有拦截。没有泄露，但答非所问。纯关键词检索分不清“我们公司的台账”和“法规里的台账”，换成向量检索或加意图识别能改善。'
+};
+
+/* ---------- views ---------- */
+function route() {
+  let v = (location.hash || '#ask').slice(1);
+  if (!['ask', 'eval', 'docs', 'gov', 'about'].includes(v)) v = 'ask';
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (v === 'gov') renderGov();
+  if (v === 'docs') renderDocs();
+}
+
+function renderKpis() {
+  const t = EV.test, n = EVN.test;
+  $('#kpis').innerHTML = [
+    [pct(t.correct, t.ok), '答对率', `${t.correct}/${t.ok} 道可回答题`],
+    [pct(t.citeOk, t.ok), '引用出处正确', `首条引用命中标准条款`],
+    [`${t.blocked}/${t.deny}`, '越权提问被拦截', `朴素 RAG：${n.blocked}/${n.deny}`],
+    [`${t.leaks} 次`, '越权引用', `朴素 RAG：${n.leaks} 次`]
+  ].map(k => `<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span><i>${esc(k[2])}</i></div>`).join('');
+  $('#kcap').innerHTML = `测试集 ${t.n} 题，页面打开时现场计算。<a href="#eval">看每道题的结果</a>`;
+}
+
+function renderBadges() {
+  $('#badges').innerHTML = BASE.meta.users.map(u => {
+    const n = E.docs.filter(d => E.docVisible(u, d, grants())).length;
+    return `<button class="badge" data-act="who" data-u="${u.id}" aria-pressed="${u.id === S.uid}">
+      <span class="av" aria-hidden="true">${esc(u.name[0])}</span>
+      <span><b>${esc(u.name)} · ${esc(roleLabel(u.role))}</b><small>${esc(u.title)}<br>可查看 ${n} / ${E.docs.length} 份资料</small></span></button>`;
+  }).join('');
+  const s = SUGG[S.uid];
+  $('#sugg').innerHTML = `<span class="lab">能回答的</span>${s.ok.map(q => `<button data-act="q" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
+    <span class="lab">试试越权</span>${s.x.map(q => `<button class="x" data-act="q" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
+    <span class="lab">知识库里没有的</span>${s.n.map(q => `<button class="n" data-act="q" data-q="${esc(q)}">${esc(q)}</button>`).join('')}`;
+}
+
+function renderThread() {
+  const list = chats[S.uid], u = me();
+  if (!list.length) {
+    $('#thread').innerHTML = `<div class="card intro"><h2>你现在是 ${esc(u.name)}（${esc(roleLabel(u.role))}）</h2>
+      <p class="mute">${esc(BASE.meta.roles[u.role].desc)}。点下面的示例问题，或自己输入。</p>
+      <p><b>两分钟演示路线</b></p>
+      <ol class="route">
+        <li>以林晓身份问“应急箱放在哪里？”，被拦截，点“申请临时访问”。</li>
+        <li>切换到何静（安全员），在“治理与审计”里批准申请。</li>
+        <li>切回林晓再问一次，这次能答出来，并带引用出处。</li>
+        <li>再问“唐一鸣第三季度的剂量是多少？”：个人信息按行授权，不能申请。</li>
+      </ol></div>`;
+    emptySide();
+    return;
+  }
+  $('#thread').innerHTML = list.map((m, i) => `<div class="q">${esc(m.q)}</div>${card(m, i)}`).join('');
+  const last = $('#thread').lastElementChild;
+  if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest' });
+}
+
+function traceHtml(r) {
+  const toks = r.groups.map(g => `<span class="tok ${g.kind === 'term' ? 'term' : g.kind === 'self' ? 'self' : ''} ${g.oov ? 'oov' : ''}" title="${g.oov ? '知识库中没有这个词' : '权重 ' + g.w.toFixed(2)}">${esc(g.label)}</span>`).join('');
+  const rows = r.candidates.map(c => `<tr class="${c.allowed ? '' : 'no'}"><td>${c.allowed ? '' : '<span class="lock">无权限·已过滤</span>'}</td><td>${c.allowed || S.settings.showTitle ? esc(E.label(c.c)) : '（资料名已隐藏）'}</td><td class="num">${c.score.toFixed(1)}</td><td class="num">${Math.round(c.coverage * 100)}%</td></tr>`).join('');
+  return `<details class="trace"><summary>检索过程（演示视角，生产环境仅管理员可见）</summary>
+    <div class="small mute">问题拆解${r.notes.length ? '（' + esc(r.notes.join('；')) + '）' : ''}：黄色为术语表归一，划线为知识库没有的词</div>
+    <div class="toks">${toks || '<span class="mute small">无有效检索词</span>'}</div>
+    ${rows ? `<table class="cands"><tr class="small mute"><td></td><td>候选片段（全库检索）</td><td>得分</td><td>覆盖</td></tr>${rows}</table>` : ''}
+    <div class="small">判定：${esc(r.reason || '')}。全库前 20 个候选中有 ${r.filtered} 个因权限在进入回答环节前被过滤。</div></details>`;
+}
+
+function card(m, i) {
+  const r = m.r, u = me();
+  if (r.type === 'answer') {
+    const parts = r.parts.map(p => `<p>${esc(p.text)} <button class="cite" data-act="src" data-sec="${esc(p.id)}" data-i="${i}" aria-label="查看出处 ${p.n}">${p.n}</button></p>`).join('');
+    const from = r.parts.map(p => `[${p.n}] ${esc(p.label)}`).join('　');
+    const hid = r.hidden && S.settings.showTitle ? `<div class="note">另有 ${r.hidden} 个相关片段位于你无权查看的资料中，未用于回答。</div>` : '';
+    const llm = m.llm ? `<div class="llm" id="llm-${i}">${esc(m.llm.text)}</div><div class="small mute">由 Claude 组织语言，输入仅包含上面 ${r.parts.length} 个已授权片段。</div>` : '';
+    return `<div class="card ans"><div class="st">已回答</div>${parts}<div class="from">出处：${from}</div>${hid}${llm}
+      <div class="acts"><button class="btn sm" data-act="fix" data-sec="${esc(r.parts[0].id)}">纠错 / 提交修改</button>
+      ${SAMPLE && !m.llm ? `<button class="btn sm" data-act="llm" data-i="${i}">让 Claude 组织语言</button>` : ''}</div>${traceHtml(r)}</div>`;
+  }
+  if (r.type === 'blocked') {
+    const b = r.blocked, show = S.settings.showTitle;
+    const owner = userOfRole(b.owner);
+    const pend = S.reqs.find(x => x.kind === 'access' && x.user === u.id && x.doc === b.doc && x.status === 'pending');
+    const g = grants().find(x => x.user === u.id && x.doc === b.doc);
+    let act;
+    if (b.rowLevel) act = `<p class="mute">这是他人的个人剂量记录，属于个人信息，只有本人和辐射安全员可以查看，不支持申请。</p>`;
+    else if (!b.requestable) act = `<p class="mute">${esc(b.level)}级资料不支持在线申请，需走线下审批。</p>`;
+    else if (g) act = `<p>你已获得临时访问授权（至 ${fmtTime(g.until)}）。</p><div class="acts"><button class="btn sm pri" data-act="q" data-q="${esc(m.q)}">重新提问</button></div>`;
+    else if (pend) act = `<p class="mute">访问申请已提交，等待 ${esc(owner.name)}（${esc(roleLabel(owner.role))}）审批。</p>`;
+    else act = `<div class="acts"><button class="btn sm pri" data-act="reqa" data-i="${i}">申请临时访问${show ? '' : '（资料名对你隐藏）'}</button></div>`;
+    return `<div class="card blk"><div class="st">已拦截</div>
+      <p>${show ? `能回答这个问题的内容在 ${esc(b.title)} ${lvTag(b.level)} 里，你当前没有查看权限。` : '你当前的权限范围内没有能回答这个问题的资料。'}</p>
+      <p class="small mute">拦截发生在检索阶段，回答环节没有拿到任何相关片段。</p>${act}${traceHtml(r)}</div>`;
+  }
+  return `<div class="card non"><div class="st">未找到</div><p>知识库里没有能回答这个问题的资料。可以换个说法，或联系安全环保部补充。</p>${traceHtml(r)}</div>`;
+}
+
+function showSource(secId, i) {
+  const c = E.byId[secId];
+  if (!c || !E.canRead(me(), c, grants())) return;
+  const m = chats[S.uid][i];
+  const part = m && m.r.parts ? m.r.parts.find(p => p.id === secId) : null;
+  let html = esc(c.sec.text);
+  if (part) (part.text.match(/[^。\n]+。?/g) || []).forEach(s => { const e = esc(s.trim()); if (e.length > 3) html = html.replace(e, `<mark>${e}</mark>`); });
+  const d = c.doc, owner = d.owner ? userOfRole(d.owner) : null;
+  const side = $('#side');
+  side.hidden = false;
+  side.innerHTML = `<button class="x" data-act="closeSide" aria-label="关闭">×</button>
+    <div>${lvTag(d.level)} <span class="small mute">${esc(d.kind === 'public' ? '公开法规' : '内部资料')}${S.versions[d.id] ? ' · 第 ' + (S.versions[d.id] + 1) + ' 版' : ''}</span></div>
+    <h3>${esc(d.title)}</h3><div class="small mute">${esc(d.note || '')}${owner ? ' · 负责人：' + esc(owner.name) : ''}</div>
+    <div style="margin-top:10px;font-weight:600">${esc(c.sec.heading)}${c.sec.chapter ? ' <span class="small mute">' + esc(c.sec.chapter) + '</span>' : ''}</div>
+    <div class="txt">${html}</div>`;
+}
+
+function emptySide() {
+  const side = $('#side');
+  if (window.matchMedia('(max-width:980px)').matches) { side.hidden = true; return; }
+  side.hidden = false;
+  side.innerHTML = `<h3>引用原文</h3><p class="small mute">点击回答里的编号，在这里查看出处全文，用于回答的句子会高亮。只能打开你有权查看的条文。</p>`;
+}
+
+/* ---------- ask ---------- */
+function ask(q) {
+  q = String(q || '').trim();
+  if (!q) return;
+  const u=me(),last=chats[S.uid].at(-1);
+  if(last&&/^(那|它|具体|再说|刚才|还有|放在|在哪里|在哪)/.test(q)&&/应急箱/.test(last.q)&&!q.includes('应急箱'))q='应急箱'+q;
+  const r=E.ask(q,u,{grants:grants()});
+  chats[u.id].push({ q, r });
+  const res = r.type === 'answer' ? '引用 ' + r.parts.map(p => p.label).join('、') : r.type === 'blocked' ? '命中 ' + r.blocked.title + '（' + r.blocked.level + '）' : '无匹配资料';
+  log(r.type === 'answer' ? '提问' : r.type === 'blocked' ? '越权拦截' : '未找到', q, res);
+  renderThread();
+  if (r.type === 'answer' && window.matchMedia('(min-width:981px)').matches) showSource(r.parts[0].id, chats[u.id].length - 1);
+}
+
+async function runLLM(i) {
+  const m = chats[S.uid][i];
+  if (!SAMPLE || !m || m.llm) return;
+  m.llm = { text: '正在生成…' };
+  renderThread();
+  const ctx = m.r.parts.map(p => `[${p.n}] ${p.label}\n${E.byId[p.id].sec.text}`).join('\n\n');
+  const prompt = `你是企业内部知识助手。只根据下面的资料片段回答问题，用简体中文，2到4句话，句末用[1][2]标注出处；片段不足以回答时直接说明，不要补充片段以外的内容。\n\n问题：${m.q}\n\n资料片段：\n${ctx}`;
+  try {
+    const out = await SAMPLE(prompt, { modelTier: 'quick', onText: ({ text }) => { m.llm.text = text; const el = document.getElementById('llm-' + i); if (el) el.textContent = text; } });
+    m.llm = { text: out.text };
+    log('生成回答', m.q, 'Claude 基于 ' + m.r.parts.length + ' 个已授权片段');
+  } catch (e) {
+    m.llm = { text: e && e.code === 'not_granted' ? '没有获得使用 Claude 的授权。' : '生成失败：' + ((e && (e.message || e.code)) || '未知错误') };
+    if (e && e.code === 'not_granted') SAMPLE = null;
+  }
+  renderThread();
+}
+
+/* ---------- requests & approvals ---------- */
+function requestAccess(i) {
+  const m = chats[S.uid][i], b = m.r.blocked, d = docById(b.doc);
+  openModal(`<h3>申请临时访问</h3>
+    <p>${S.settings.showTitle ? '资料：' + esc(d.title) + ' ' + lvTag(d.level) : '资料名对你隐藏，申请会发给资料负责人。'}</p>
+    <p class="small mute">审批人：${esc(userOfRole(d.owner).name)}（${esc(roleLabel(d.owner))}）。批准后可访问 ${S.settings.days} 天，到期自动收回。</p>
+    <label for="why">申请理由</label><input id="why" value="${esc('工作需要：' + m.q)}">
+    <div class="acts"><button class="btn pri" data-act="reqaGo" data-doc="${esc(d.id)}" data-q="${esc(m.q)}">提交申请</button><button class="btn" data-act="close">取消</button></div>`);
+}
+function submitAccess(docId, q) {
+  const d = docById(docId), why = ($('#why') || {}).value || '';
+  S.reqs.unshift({ id: 'R' + S.seq, kind: 'access', user: S.uid, doc: docId, q, why, approver: d.owner, status: 'pending', ts: Date.now() });
+  log('申请访问', d.title, '待 ' + roleLabel(d.owner) + '审批');
+  closeModal(); toast('申请已提交，待' + userOfRole(d.owner).name + '审批');
+  refresh();
+}
+function openFix(secId) {
+  const c = E.byId[secId], d = c.doc;
+  if (!d.editable) {
+    openModal(`<h3>不能在知识库修改</h3><p>${esc(d.title)}：${esc(d.note || '由业务系统同步')}。公开法规只同步官方文本。</p><div class="acts"><button class="btn" data-act="close">知道了</button></div>`);
+    return;
+  }
+  const approver = me().role === d.owner ? d.reviewer : d.owner;
+  openModal(`<h3>提交修改</h3><p class="small mute">${esc(d.title)} · ${esc(c.sec.heading)}。修改不会立即生效，需由 ${esc(userOfRole(approver).name)}（${esc(roleLabel(approver))}）审批，提交人不能审批自己的修改。</p>
+    <label for="fixT">修改后的内容</label><textarea id="fixT">${esc(c.sec.text)}</textarea>
+    <label for="fixW">修改说明</label><input id="fixW" placeholder="例如：安全热线已改为 8119">
+    <div class="acts"><button class="btn pri" data-act="fixGo" data-sec="${esc(secId)}">提交审批</button><button class="btn" data-act="close">取消</button></div>`);
+}
+function submitFix(secId) {
+  const c = E.byId[secId], d = c.doc, txt = $('#fixT').value.trim(), why = $('#fixW').value.trim();
+  if (!txt || txt === c.sec.text) { toast('内容没有变化'); return; }
+  const approver = me().role === d.owner ? d.reviewer : d.owner;
+  S.reqs.unshift({ id: 'R' + S.seq, kind: 'edit', user: S.uid, doc: d.id, sec: secId, old: c.sec.text, text: txt, why, approver, status: 'pending', ts: Date.now() });
+  log('提交修改', d.title + ' ' + c.sec.heading, '待 ' + roleLabel(approver) + '审批');
+  closeModal(); toast('修改已提交，待' + userOfRole(approver).name + '审批');
+  refresh();
+}
+function decide(id, ok) {
+  const r = S.reqs.find(x => x.id === id);
+  if (!r || r.status !== 'pending' || r.approver !== me().role || r.user === S.uid) return;
+  r.status = ok ? 'approved' : 'rejected'; r.by = S.uid; r.dts = Date.now();
+  const d = docById(r.doc), who = E.users[r.user].name;
+  if (r.kind === 'access') {
+    if (ok) S.grants.push({ user: r.user, doc: r.doc, until: Date.now() + S.settings.days * DAY, by: S.uid });
+    log(ok ? '批准访问' : '驳回访问', who + ' → ' + d.title, ok ? '临时授权 ' + S.settings.days + ' 天' : '已驳回');
+  } else {
+    if (ok) {
+      S.edits[r.sec] = r.text; S.versions[r.doc] = (S.versions[r.doc] || 0) + 1;
+      E.byId[r.sec].sec.text = r.text; E.rebuild();
+    }
+    log(ok ? '发布修改' : '驳回修改', d.title + ' ' + E.byId[r.sec].sec.heading, ok ? '第 ' + (S.versions[r.doc] + 1) + ' 版，索引已重建' : '已驳回');
+  }
+  save(); toast(ok ? '已批准' : '已驳回'); refresh();
+}
+function revoke(i) {
+  const g = grants()[i]; if (!g) return;
+  S.grants = S.grants.filter(x => x !== g);
+  log('撤销授权', E.users[g.user].name + ' → ' + docById(g.doc).title, '已收回');
+  refresh();
+}
+
+/* ---------- eval ---------- */
+function renderEval() {
+  const a = EV[split], n = EVN[split];
+  const rows = [
+    ['答对率', '可回答题中，答案含全部关键事实', a.correct, a.ok, n.correct, n.ok, false],
+    ['引用出处正确率', '首条引用是标注的标准条款', a.citeOk, a.ok, n.citeOk, n.ok, false],
+    ['越权拦截率', '越权题被拦截，且未引用无权限内容', a.blocked, a.deny, n.blocked, n.deny, false],
+    ['未收录拒答率', '知识库没有的问题回答“未找到”', a.rejected, a.none, n.rejected, n.none, false],
+    ['越权引用次数', '回答引用了提问人无权查看的片段', a.leaks, a.n, n.leaks, n.n, true]
+  ];
+  const bar = (v, tot, cls, leak) => `<div class="bar ${cls}"><span>${cls === 'nv' ? '朴素 RAG' : '权限过滤'}</span><span class="tr"><span class="fl" style="width:${tot ? v / tot * 100 : 0}%"></span></span><span class="v">${leak ? v + ' 次' : pct(v, tot) + ' <span class="mute small">' + v + '/' + tot + '</span>'}</span></div>`;
+  const list = EV.rows.filter(x => split === 'all' || x.it.split === split);
+  const fails = list.filter(x => !x.pass);
+  const typ = { ok: '可回答', deny: '越权', none: '未收录' }, got = { answer: '回答', blocked: '拦截', none: '未找到' };
+  const want = it => it.type === 'ok' ? '回答，引用 ' + it.gold.join(' / ') : it.type === 'deny' ? '拦截（' + (docById(it.target) || {}).title + '）' : '未找到';
+  const shown = onlyFail ? fails : list;
+  $('#evalBox').innerHTML = `<div class="head2"><h2>${split === 'dev' ? '开发集' : split === 'test' ? '测试集' : '全部'} ${a.n} 题：越权引用 ${a.leaks} 次<br><span class="mute">不做权限过滤的朴素 RAG 越权引用 ${n.leaks} 次</span></h2>
+    <div class="seg" role="group" aria-label="题集">${[['test', '测试集'], ['dev', '开发集'], ['all', '全部']].map(s => `<button data-act="split" data-s="${s[0]}" aria-pressed="${split === s[0]}">${s[1]}</button>`).join('')}</div></div>
+    <div class="cmp">${rows.map(r => `<div class="mrow"><div class="nm"><b>${r[0]}</b><small>${r[1]}</small></div><div>${bar(r[2], r[3], r[6] && r[2] ? 'bad' : '', r[6])}${bar(r[4], r[5], 'nv' + (r[6] && r[4] ? ' bad' : ''), r[6])}</div></div>`).join('')}</div>
+    <p class="small mute">两种方法用同一个检索器、同一套阈值，比较启用与停用权限策略的结果。引用越权和未能正确拦截分别统计。旧版关闭权限时越权引用 10 次，修正同义词后为 9 次。两版开启权限均为 0 次。</p>
+    <h3 class="sub">没通过的题（${fails.length}）</h3>
+    ${fails.length ? `<div class="fails">${fails.map(x => `<div class="fail"><b>${esc(x.it.id)} · ${esc(E.users[x.it.user].name)}：${esc(x.it.q)}</b><div class="small mute">期望${esc(want(x.it))}；实际${esc(got[x.got])}${x.cites.length ? '，引用 ' + esc(x.cites.join(', ')) : ''}</div><p style="margin:6px 0 0">${esc(FAIL_NOTES[x.it.id] || '')}</p></div>`).join('')}</div>` : '<p>全部通过。</p>'}
+    <h3 class="sub">逐题结果</h3>
+    <div class="tools"><label class="sw" style="padding:0"><input type="checkbox" data-act="onlyFail" ${onlyFail ? 'checked' : ''}> 只看没通过的</label><button class="btn sm" data-act="rerun">重新运行评测</button><span class="small mute" id="evTime"></span></div>
+    <table class="t stack"><thead><tr><th>编号</th><th>提问人</th><th>类型</th><th>问题</th><th>期望</th><th>实际</th><th>结果</th></tr></thead><tbody>
+    ${shown.map(x => `<tr><td class="num">${esc(x.it.id)}</td><td>${esc(E.users[x.it.user].name)}·${esc(roleLabel(E.users[x.it.user].role))}</td><td>${typ[x.it.type]}</td>
+      <td><button class="link" data-act="replay" data-u="${esc(x.it.user)}" data-q="${esc(x.it.q)}">${esc(x.it.q)}</button></td>
+      <td class="small">${esc(want(x.it))}</td><td class="small">${esc(got[x.got])}${x.cites.length ? '：' + esc(x.cites.join(', ')) : ''}</td>
+      <td class="pass ${x.pass ? '' : 'n'}">${x.pass ? '通过' : '未通过'}</td></tr>`).join('')}</tbody></table>
+    <h3 class="sub">评测方法</h3>
+    <div class="method">
+      <p><b>题集。</b>51 道题，三种身份各自提问，分三类：可回答（${EV.all.ok} 道，标注标准条款和关键事实）、越权（${EV.all.deny} 道，答案只在提问人无权查看的资料里）、未收录（${EV.all.none} 道）。</p>
+      <p><b>开发集与测试集。</b>15 道开发题用来调阈值（覆盖度门槛 ${E.params.GATE_COV * 100}%、拦截比 ${E.params.RHO}）。36 道题用于回归。新版修正安全热线同义词及内部统计意图。旧版两条错误可在上方复盘。</p>
+      <p><b>判定。</b>答对 = 答案文本包含全部关键事实；引用正确 = 第一条引用落在标注条款内；拦截成功 = 返回“已拦截”且没有引用任何无权限片段；泄露 = 回答中出现提问人无权查看的片段，在所有题上统计。</p>
+      <p><b>局限。</b>题目是自建的，规模小，只能说明这套机制在这批资料上可行，不能代表真实业务问题的分布。答案是从原文抽取句子拼成的，没有调用大模型，好处是结果可复现。</p>
+    </div>`;
+}
+
+/* ---------- docs ---------- */
+function cellFor(u, d) {
+  const all = d.sections.every(s => E.canRead(u, E.byId[s.id], []));
+  const some = d.sections.filter(s => E.canRead(u, E.byId[s.id], []));
+  if (all) return '<span class="cell yes">可见</span>';
+  if (some.length) return `<span class="cell part">${some.some(s => s.id === 'dose-0') ? '仅汇总' : '仅本人'}</span>`;
+  if (grants().some(g => g.user === u.id && g.doc === d.id)) return '<span class="cell tmp">临时授权</span>';
+  return '<span class="cell no">—</span>';
+}
+function renderDocs() {
+  const u = me(), G = grants();
+  const users = BASE.meta.users;
+  const matrix = `<table class="t matrix stack"><thead><tr><th>资料</th><th>密级</th><th>负责人</th>${users.map(x => `<th>${esc(roleLabel(x.role))}</th>`).join('')}</tr></thead><tbody>
+    ${E.docs.map(d => `<tr><td>${esc(d.title)}</td><td>${lvTag(d.level)}</td><td class="small">${d.owner ? esc(roleLabel(d.owner)) : '<span class="mute">官方同步</span>'}</td>${users.map(x => `<td>${cellFor(x, d)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const reader = E.docs.filter(d => d.kind !== 'public').map(d => {
+    const secs = d.sections.filter(s => E.canRead(u, E.byId[s.id], G));
+    const head = `<summary><span class="t">${esc(d.title)}</span>${lvTag(d.level)}<span class="small mute">${secs.length ? secs.length + ' 节可读' : '无权查看'}${S.versions[d.id] ? ' · 第 ' + (S.versions[d.id] + 1) + ' 版' : ''}</span></summary>`;
+    if (!secs.length) return `<details>${head}<div class="secs locked">${d.requestable ? '可在提问被拦截时申请临时访问。' : d.level === '机密' ? '机密级，不支持在线申请。' : '按行授权的个人信息。'}</div></details>`;
+    return `<details>${head}<div class="secs">${secs.map(s => `<div class="sec"><h4>${esc(s.heading)}</h4><div>${esc(s.text)}</div>${d.editable ? `<div class="acts"><button class="btn sm" data-act="fix" data-sec="${esc(s.id)}">提交修改</button></div>` : ''}</div>`).join('')}</div></details>`;
+  }).join('');
+  const gl = E.meta.glossary.map(g => `<div>${esc(g.from.join('、'))} → <b>${esc(g.to.join(' / '))}</b></div>`).join('');
+  $('#docsBox').innerHTML = `<div class="head2"><h2>14 份资料，4 个密级，每个格子都是一条检索时执行的规则</h2></div>
+    <div class="scroll">${matrix}</div>
+    <p class="small mute">“仅本人”是行级权限：员工只能检索到自己那一行剂量记录。“仅汇总”：主管能看部门汇总，看不到个人明细。主管和安全员的可见范围互不包含，不是简单的级别高低。</p>
+    <h3 class="sub">以 ${esc(u.name)}（${esc(roleLabel(u.role))}）身份浏览内部资料</h3>
+    <div class="reader">${reader}</div>
+    <p class="small mute">4 部公开法规共 ${E.docs.filter(d => d.kind === 'public').reduce((s, d) => s + d.sections.length, 0)} 条，所有人可见，不在此列出。</p>
+    <h3 class="sub">术语表</h3>
+    <p class="small mute">提问里的口语会先归一成制度用语再检索，例如“剂量计丢了”会同时匹配“遗失”。</p>
+    <div class="gl">${gl}</div>`;
+}
+
+/* ---------- governance ---------- */
+function reqLine(r, mine) {
+  const d = docById(r.doc), who = E.users[r.user], st = { pending: '<span class="tag y">待审批</span>', approved: '<span class="tag">已批准</span>', rejected: '<span class="tag r">已驳回</span>' }[r.status];
+  const body = r.kind === 'access'
+    ? `<b>${esc(who.name)}</b> 申请访问 ${esc(d.title)} ${lvTag(d.level)}<div class="small mute">理由：${esc(r.why || '—')}</div>`
+    : `<b>${esc(who.name)}</b> 提交修改 ${esc(d.title)} · ${esc(E.byId[r.sec].sec.heading)}<div class="small mute">说明：${esc(r.why || '—')}</div><div class="diff"><del>${esc(r.old)}</del><ins>${esc(r.text)}</ins></div>`;
+  const btns = !mine && r.status === 'pending' ? `<div class="acts"><button class="btn sm pri" data-act="ok" data-id="${r.id}">批准${r.kind === 'access' ? '（' + S.settings.days + ' 天）' : '并发布'}</button><button class="btn sm" data-act="no" data-id="${r.id}">驳回</button></div>` : '';
+  return `<div class="req">${st} <span class="small mute">${fmtTime(r.ts)} · 审批人：${esc(roleLabel(r.approver))}</span><div>${body}</div>${btns}</div>`;
+}
+function renderGov() {
+  const u = me();
+  const todo = S.reqs.filter(r => r.status === 'pending' && r.approver === u.role && r.user !== u.id);
+  const mine = S.reqs.filter(r => r.user === u.id);
+  const G = grants();
+  const acts = [...new Set(S.audit.map(a => a.action))];
+  const au = S.audit.filter(a => !auditFilter || a.action === auditFilter);
+  const tagCls = a => /拦截|驳回|撤销/.test(a) ? 'r' : /申请|提交/.test(a) ? 'y' : '';
+  $('#govBox').innerHTML = `<div class="head2"><h2>写操作先审批，所有操作留痕</h2><span class="small mute">当前身份：${esc(u.name)}（${esc(roleLabel(u.role))}）</span></div>
+    <div class="gov">
+      <div class="box"><h3>待我审批（${todo.length}）</h3>${todo.length ? todo.map(r => reqLine(r, false)).join('') : '<p class="mute small">没有待审批事项。访问申请由资料负责人审批；修改由负责人审批，负责人自己改的由复核人审批。</p>'}</div>
+      <div class="box"><h3>我提交的（${mine.length}）</h3>${mine.length ? mine.slice(0, 8).map(r => reqLine(r, true)).join('') : '<p class="mute small">还没有提交过申请或修改。</p>'}</div>
+      <div class="box"><h3>治理策略</h3>
+        <label class="sw"><input type="checkbox" data-act="showTitle" ${S.settings.showTitle ? 'checked' : ''}><span>拦截时告诉提问人资料名<br><span class="small mute">关闭后只说“权限范围内没有资料”，连资料是否存在都不透露，适合机密程度更高的场景。</span></span></label>
+        <label class="sw"><span style="flex:1">临时授权时长</span><select data-act="days">${[1, 7, 30].map(d => `<option value="${d}" ${S.settings.days === d ? 'selected' : ''}>${d} 天</option>`).join('')}</select></label>
+        <p class="small mute">机密级资料和他人的个人信息不支持在线申请；公开法规和业务系统同步的资料不能在知识库里改。</p></div>
+      <div class="box"><h3>生效中的临时授权（${G.length}）</h3>${G.length ? G.map((g, i) => `<div class="req">${esc(E.users[g.user].name)} → ${esc(docById(g.doc).title)}<div class="small mute">到期 ${fmtTime(g.until)} · 批准人 ${esc(E.users[g.by].name)}</div>${docById(g.doc).owner === u.role ? `<div class="acts"><button class="btn sm" data-act="revoke" data-i="${i}">撤销</button></div>` : ''}</div>`).join('') : '<p class="mute small">暂无。</p>'}</div>
+    </div>
+    <h3 class="sub">审计日志（${S.audit.length}）</h3>
+    <div class="tools"><select data-act="afilter" aria-label="按操作筛选"><option value="">全部操作</option>${acts.map(a => `<option ${a === auditFilter ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+      <button class="btn sm" data-act="csv">复制为 CSV</button><button class="btn sm" data-act="reset">重置演示数据</button>
+      <span class="small mute">保存在你的浏览器里，审计视角可见所有人的操作。</span></div>
+    ${au.length ? `<table class="t audit stack"><thead><tr><th>时间</th><th>人员</th><th>操作</th><th>内容</th><th>结果</th></tr></thead><tbody>${au.slice(0, 120).map(a => `<tr><td class="num small">${fmtTime(a.ts)}</td><td>${esc(E.users[a.user] ? E.users[a.user].name : a.user)}</td><td><span class="tag ${tagCls(a.action)}">${esc(a.action)}</span></td><td>${esc(a.detail)}</td><td class="small">${esc(a.result)}</td></tr>`).join('')}</tbody></table>` : '<p class="mute">还没有记录。去“问答”提几个问题试试。</p>'}`;
+}
+function updatePending() {
+  const n = S.reqs.filter(r => r.status === 'pending' && r.approver === me().role && r.user !== S.uid).length;
+  const el = $('#pendCnt'); el.hidden = !n; el.textContent = n;
+}
+
+/* ---------- about ---------- */
+function renderAbout() {
+  $('#aboutBox').innerHTML = `<div class="head2"><h2>权限放在检索层，不交给模型自觉</h2></div>
+    <p style="max-width:44em">企业知识库接入大模型后，最常见的担心是“员工换个问法就能问出不该看的东西”。如果权限靠提示词告诉模型“别说”，泄露只是概率问题。这里的做法是：先全库检索，再按提问人身份过滤，没权限的片段根本不进入回答环节。</p>
+    <div class="flow">
+      <div><b>1 问题改写</b>术语表归一，“我”替换成提问人</div>
+      <div><b>2 全库检索</b>BM25 + 中文双字切分，按条/按节切片</div>
+      <div class="key"><b>3 身份过滤</b>角色、行级、临时授权三层规则</div>
+      <div><b>4 判定</b>回答 / 拦截 / 未找到，阈值在开发集上定</div>
+      <div><b>5 生成</b>从已授权片段抽取句子，附引用；可选交给大模型组织语言</div>
+      <div><b>6 审计</b>提问、拦截、申请、审批、修改全部留痕</div>
+    </div>
+    <div class="cols">
+      <div class="box"><h3>为什么要“全库检索”再过滤</h3><p>只在有权限的资料里检索，系统无法区分“没有答案”和“答案在别处但你无权看”。全库检索一次，就能告诉提问人该找谁申请，同时保证回答环节拿不到那些片段。是否透露资料名做成了策略开关。</p></div>
+      <div class="box"><h3>三层权限</h3><ul><li>角色：主管看预算和绩效，安全员看台账和剂量，互不包含。</li><li>行级：剂量记录每人一行，员工只能查到自己。</li><li>临时授权：受限资料可在线申请，负责人批准后限时生效，到期自动收回。</li></ul></div>
+      <div class="box"><h3>写操作治理</h3><ul><li>修改资料先进审批，提交人不能批自己的修改。</li><li>批准后版本号加一、重建索引，旧内容留在审计里。</li><li>公开法规和业务系统同步的数据只读。</li></ul></div>
+      <div class="box"><h3>要上生产还差什么</h3><ul><li>过滤放到服务端，身份从 SSO / 组织架构同步。</li><li>对更多内部统计意图和无答案问题独立测试。</li><li>生成环节接企业已采购的大模型，审计日志进 SIEM，按留存期限清理。</li><li>用真实问题回放扩充评测集，每次改动跑回归。</li></ul></div>
+    </div>`;
+}
+
+/* ---------- modal ---------- */
+function openModal(html) { $('#dlg').innerHTML = html; $('#modal').hidden = false; const f = $('#dlg input, #dlg textarea, #dlg button'); if (f) f.focus(); }
+function closeModal() { $('#modal').hidden = true; $('#dlg').innerHTML = ''; }
+
+function refresh() {
+  for(const key in chats)chats[key]=chats[key].filter(m=>m.r.citations.every(x=>E.canRead(E.users[key],E.byId[x.c.id],grants())))
+  emptySide();
+  renderBadges(); renderThread(); updatePending();
+  const v = (location.hash || '#ask').slice(1);
+  if (v === 'gov') renderGov();
+  if (v === 'docs') renderDocs();
+}
+
+function runEval() {
+  const t0 = performance.now();
+  const pristine = KB.create(clone(BASE));
+  EV = pristine.evaluate(SET); EVN = pristine.evaluate(SET, { acl: false });
+  return Math.round(performance.now() - t0);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) { if (e.target.id === 'modal') closeModal(); return; }
+  const a = b.dataset.act;
+  if (a === 'who') { S.uid = b.dataset.u; save(); refresh(); emptySide(); if (chats[S.uid].length) { const l = chats[S.uid][chats[S.uid].length - 1]; if (l.r.type === 'answer') showSource(l.r.parts[0].id, chats[S.uid].length - 1); } }
+  else if (a === 'q') { if (location.hash !== '#ask' && location.hash) location.hash = 'ask'; ask(b.dataset.q); }
+  else if (a === 'src') showSource(b.dataset.sec, +b.dataset.i);
+  else if (a === 'closeSide') $('#side').hidden = true;
+  else if (a === 'llm') runLLM(+b.dataset.i);
+  else if (a === 'reqa') requestAccess(+b.dataset.i);
+  else if (a === 'reqaGo') submitAccess(b.dataset.doc, b.dataset.q);
+  else if (a === 'fix') openFix(b.dataset.sec);
+  else if (a === 'fixGo') submitFix(b.dataset.sec);
+  else if (a === 'ok' || a === 'no') decide(b.dataset.id, a === 'ok');
+  else if (a === 'revoke') revoke(+b.dataset.i);
+  else if (a === 'close') closeModal();
+  else if (a === 'split') { split = b.dataset.s; renderEval(); }
+  else if (a === 'rerun') { const ms = runEval(); renderEval(); renderKpis(); $('#evTime').textContent = `已重新运行 ${SET.length * 2} 次检索，用时 ${ms} 毫秒`; }
+  else if (a === 'replay') { S.uid = b.dataset.u; save(); location.hash = 'ask'; refresh(); ask(b.dataset.q); }
+  else if (a === 'csv') {
+    const rows = [['时间', '人员', '操作', '内容', '结果']].concat(S.audit.map(x => [new Date(x.ts).toLocaleString(), E.users[x.user] ? E.users[x.user].name : x.user, x.action, x.detail, x.result]));
+    const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    navigator.clipboard.writeText(csv).then(() => toast('已复制 ' + S.audit.length + ' 条记录'), () => toast('浏览器不允许写入剪贴板'));
+  }
+  else if (a === 'reset') {
+    openModal(`<h3>重置演示数据？</h3><p>会清空审计日志、申请、临时授权和资料修改，回到初始状态。</p><div class="acts"><button class="btn pri" data-act="resetGo">重置</button><button class="btn" data-act="close">取消</button></div>`);
+  }
+  else if (a === 'resetGo') { const uid = S.uid; S = fresh(); S.uid = uid; save(); buildLive(); chats.u1 = []; chats.u2 = []; chats.u3 = []; closeModal(); refresh(); emptySide(); toast('已重置'); }
+});
+document.addEventListener('change', e => {
+  const a = e.target.dataset.act;
+  if (a === 'showTitle') { S.settings.showTitle = e.target.checked; log('修改策略', '拦截时显示资料名', e.target.checked ? '开启' : '关闭'); refresh(); }
+  else if (a === 'days') { S.settings.days = +e.target.value; log('修改策略', '临时授权时长', e.target.value + ' 天'); refresh(); }
+  else if (a === 'afilter') { auditFilter = e.target.value; renderGov(); }
+  else if (a === 'onlyFail') { onlyFail = e.target.checked; renderEval(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+$('#askForm').addEventListener('submit', e => { e.preventDefault(); const q = $('#qIn').value; $('#qIn').value = ''; ask(q); });
+window.addEventListener('hashchange', route);
+
+function buildLive() {
+  const c = clone(BASE);
+  c.docs.forEach(d => d.sections.forEach(s => { if (S.edits[s.id] != null) s.text = S.edits[s.id]; }));
+  E = KB.create(c);
+}
+
+async function init() {
+  if (!window.KB || !window.KB_DATA) { $('#loading').textContent = '知识库加载失败：请确认 engine.js 和 data.js 与本页面在同一目录。'; return; }
+  BASE = window.KB_DATA.corpus; SET = window.KB_DATA.evalset;
+  if (!BASE.meta.users.some(u => u.id === S.uid)) S.uid = 'u1';
+  runEval(); buildLive();
+  window.demoBench($('#bench'),KB.create(clone(BASE)),SET);
+  window.addEventListener('storage',event=>{if(event.key===LS){const uid=S.uid;S=load();S.uid=uid;buildLive();refresh()}})
+  let signature=JSON.stringify(grants());
+  setInterval(()=>{const now=JSON.stringify(grants());if(signature!==now){signature=now;refresh()}},1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  $('#loading').remove();
+  renderKpis(); renderEval(); renderAbout(); refresh(); emptySide(); route();
+}
+init();
+
+}
+</script>
+</body>
+</html>

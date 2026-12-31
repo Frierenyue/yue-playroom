@@ -1,0 +1,22 @@
+#personal-folder-stage{position:absolute;inset:0;z-index:12;perspective:1600px;isolation:isolate;overflow:hidden;background:transparent;touch-action:none;cursor:grab;outline:none;color:#24221e;user-select:none;-webkit-user-select:none}
+#personal-folder-stage:focus-visible{outline:2px solid #738299;outline-offset:-4px}
+#personal-folder-stage.rotating{cursor:grabbing}
+#personal-folder-stage:not([data-phase=closed]){cursor:default}
+.folder-backdrop{position:absolute;inset:0;background:#fff;z-index:-2}
+#folder-object{position:absolute;left:50%;top:50%;margin:-250px 0 0 -170px;transform-style:preserve-3d;will-change:transform}
+#folder-reveal{position:absolute;left:50%;top:50%;margin:-280px 0 0 -420px;opacity:0;transform-origin:50% 50%;pointer-events:none;will-change:transform,opacity}
+#folder-hint{position:absolute;left:20px;right:20px;bottom:28px;text-align:center;margin:0;color:#9b958c;font:12px/1.7 'PingFang SC',sans-serif;letter-spacing:1px;pointer-events:none}
+#folder-hint span{margin:0 12px;color:#c8c2b7}
+.folder-active #canvas-world{opacity:0}.folder-active .canvas-bottom,.folder-active .minimap-section{visibility:hidden}
+.folder-unfolding #canvas-world{opacity:1}.folder-unfolding #folder-hint{opacity:0}
+#folder-replay{white-space:nowrap}
+@media(max-width:760px){#folder-hint{bottom:26px;font-size:11px}#folder-replay{font-size:0}.top-actions #folder-replay:after{content:'↶ 档案袋';font-size:10px}}
+
+#personal-folder-stage #folder-pull{opacity:0}
+#personal-folder-stage #folder-string{stroke-dasharray:600 600}
+
+.canvas-card.dossier-card{--folder-kraft:#c9a57f;--folder-paper:#f3f1eb;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;color:#141310;isolation:isolate}
+.canvas-card.dossier-card:before{display:none}
+.dossier-card-preview{position:absolute;inset:0;width:840px;height:591px;transform-origin:0 0;pointer-events:none;user-select:none}
+.dossier-card .card-drag,.dossier-card .card-resize{z-index:10}
+.dossier-card.selected{outline:2px solid #5b8ed4;outline-offset:5px}

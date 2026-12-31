@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="报价前审图工作台，核对工程图、STEP 数模和 Excel 报价表，定位差异并生成客户澄清单。">
+  <title>来图核对助手 · 报价前审图</title>
+  <link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<nav class="rail" aria-label="主导航">
+  <div class="logo" aria-label="来图核对助手">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9 16 3l12 6-12 6zM4 15l12 6 12-6M4 21l12 6 12-6"/></svg>
+  </div>
+  <button data-go="queue" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 13 3-9h12l3 9v7H3zM3 13h5l2 3h4l2-3h5"/></svg>来图</button>
+  <button data-go="read"><svg viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M3 12h18M8 8h8M8 16h6"/></svg>识图</button>
+  <button data-go="review"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg>审图</button>
+  <button data-go="report"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>发客户</button>
+  <button data-go="rules"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>口径</button>
+</nav>
+<header class="top">
+  <div class="brand">来图核对助手<small>报价前审图</small></div>
+  <div class="crumb" id="crumb">来图队列</div>
+  <span id="mode" class="badge amber">虚构样例</span>
+  <button id="tourStart" class="secondary"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg>演示模式</button>
+</header>
+<main>
+  <section id="queue">
+    <div class="scope"><strong>报价前核对</strong><span>对照工程图、三维数模和报价表，找出需要确认的差异。</span><small><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>文件仅在本机解析</small></div>
+    <div class="titleRow">
+      <div><h1>来图队列</h1><p>优先查看有冲突的询价单。点击任意一行，核对原图和识别结果。</p></div>
+      <div class="actions"><a class="download" href="samples/demo-files.zip" download>下载演示文件</a><button class="primary" data-import>＋ 导入图纸</button></div>
+    </div>
+    <div id="stats" class="stats"></div>
+    <div class="card tableBox">
+      <div class="tools"><div id="filters" class="filters"></div>
+        <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" id="search" placeholder="搜索图号、用例或询价单" aria-label="搜索来图"></label>
+      </div>
+      <div class="gridRow tableTitle"><span>图纸</span><span>零件 / 图号</span><span>询价单</span><span>客户</span><span>审查结果</span><span>状态</span><span></span></div>
+      <div id="rows"></div>
+      <div class="tableFoot"><span id="total"></span><span>演示队列包含同一零件的 12 种询价情形</span></div>
+    </div>
+  </section>
+  <section id="workspace" hidden>
+    <div class="titleRow">
+      <div><h1 id="workTitle"></h1><p id="story"></p></div>
+      <div class="actions"><select id="case" aria-label="切换来图"></select><button class="secondary" data-import>导入文件</button></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0"><button class="primary" id="handoff">带入报价试算 →</button><span id="pathNote"></span></div><details class="card pad" style="margin:10px 0"><summary style="cursor:pointer">识别依据与扫描件对照</summary><p id="compareOCR"></p><p>12 张模拟变体各取 8 项，历史原生提取与千问图像直读均匹配 96 项。DeepSeek 匹配 72 项，错误集中在图名标点和 CAGE 码。文件缺文字层或出现冲突时转人工。</p><p>另测 8 组虚构图框，把各页栅格化后交给本机 RapidOCR。按图号、版本、单位是否出现计分，保留冲突供复核。耗时含栅格化，不含初始化，无云端费用。点击查看测试原件。</p><p><a target="_blank" rel="noopener" href="checks/S1.pdf">S1 · 标准</a>　3/3　933 ms　字段齐全</p><p><a target="_blank" rel="noopener" href="checks/S2.pdf">S2 · 竖版</a>　3/3　409 ms　字段齐全</p><p><a target="_blank" rel="noopener" href="checks/S3.pdf">S3 · 旋转</a>　3/3　449 ms　字段齐全</p><p><a target="_blank" rel="noopener" href="checks/S4.pdf">S4 · 跨页</a>　3/3　861 ms　字段齐全</p><p><a target="_blank" rel="noopener" href="checks/S5.pdf">S5 · 低分辨率</a>　3/3　403 ms　字段齐全</p><p><a target="_blank" rel="noopener" href="checks/S6.pdf">S6 · 缺页</a>　2/3　328 ms　缺项 · 人工复核</p><p><a target="_blank" rel="noopener" href="checks/S7.pdf">S7 · 单位冲突</a>　3/3　674 ms　冲突 · 人工复核</p><p><a target="_blank" rel="noopener" href="checks/S8.pdf">S8 · 版本冲突</a>　3/3　635 ms　冲突 · 人工复核</p><p>单套实际样例仅披露 54 项匹配汇总。12 套模拟文件共 312 项，17 条规则判定 203/204 与预设一致，C10 时间线多报一项。</p></details><div id="pipeline"></div>
+    <div class="workGrid">
+      <div id="issues" class="card"></div>
+      <div id="center">
+        <div id="view">
+          <div class="tabs" role="tablist" aria-label="文件视图">
+            <button role="tab" data-t="pdf" aria-selected="true">2D 图纸</button>
+            <button role="tab" data-t="stp" aria-selected="false">3D 数模</button>
+            <button role="tab" data-t="xlsx" aria-selected="false">报价表</button>
+            <span id="zm"><button data-zoom="out" aria-label="缩小">−</button><button id="fit" data-zoom="fit">全图</button><button data-zoom="in" aria-label="放大">＋</button></span>
+          </div>
+          <div class="pane on" id="p-pdf"><div id="pw"><div id="stage"><canvas id="pc"></canvas><div id="ov"></div></div></div></div>
+          <div class="pane" id="p-stp">
+            <div class="wf" id="wf"><canvas id="wc"></canvas><div id="wfs"></div>
+              <div class="wfb"><button data-v="iso">等轴</button><button data-v="top">俯视</button><button data-v="front">前视</button><button data-v="side">侧视</button></div>
+            </div>
+            <div class="kv" id="skv"></div>
+            <div class="scroll"><table class="ht" id="holes"></table></div>
+          </div>
+          <div class="pane" id="p-xlsx"><div class="kv" id="qkv"></div></div>
+          <div class="fileBar" id="fileInfo"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <aside class="card" id="inspector"></aside>
+    </div>
+    <div class="next"><button class="secondary" id="back"></button><button class="primary" id="next"></button></div>
+    <details class="card" id="comparison"><summary>三份文件逐项对照</summary>
+      <div class="scroll"><table id="cmp"><thead><tr><th>项目</th><th>图纸</th><th>数模</th><th>报价表</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </section>
+  <section id="report" hidden>
+    <div class="titleRow"><div><h1>发给客户</h1><p id="reportInfo"></p></div><button class="secondary" data-go="review">返回审图</button></div>
+    <div class="reportGrid">
+      <div>
+        <div class="card pad" id="mailPanel">
+          <div class="panelTitle">客户邮件 <select id="language" aria-label="邮件语言"><option value="en">英文</option><option value="zh">中文</option></select></div>
+          <label class="inputLabel">主题<input id="subject"></label>
+          <label class="inputLabel">正文<textarea rows="8" id="mailBody"></textarea></label>
+          <div class="actions"><button class="secondary" id="copyMail">复制正文</button><button class="secondary" id="resetMail">重新生成</button><a id="compose" class="primary">打开邮件草稿 ↗</a></div>
+        </div>
+        <div class="reportLabel">附件预览 · 审图报告</div>
+        <article class="card pad" id="paper"></article>
+      </div>
+      <aside>
+        <div class="card pad"><h2>发送前</h2><p id="reportCount"></p><button id="print" class="primary">打印 / 保存 PDF</button><p class="muted">在打印窗口选择“存储为 PDF”，再将报告附到邮件。邮件由你确认发送。</p></div>
+        <div class="card pad"><h2>审查记录</h2><div id="audit"></div></div>
+        <div class="card pad"><h2>内部待确认</h2><div id="internal"></div></div>
+      </aside>
+    </div>
+    <details class="card"><summary>ERP 录入字段</summary><div class="pad"><button id="copyErp" class="secondary">复制为表格</button><div class="scroll"><table id="erp"></table></div></div></details>
+  </section>
+  <section id="rules" hidden>
+    <div class="titleRow"><div><h1>审查口径</h1><p>选择本次工作台需要核对的项目。调整后，队列、审图结果和报告同步更新。</p></div><button id="resetRules" class="secondary">恢复全部检查</button></div>
+    <div class="ruleGrid">
+      <div class="card"><div class="panelTitle">检查项 <span id="enabledCount"></span></div><div id="checks"></div></div>
+      <div>
+        <div class="card pad"><h2>标准与方法</h2><dl class="methods">
+          <dt>读图范围</dt><dd>提取 PDF 第一页文字层和坐标、STEP 实体与 Excel 首张工作表。扫描件需先做文字识别。</dd>
+          <dt>几何核对</dt><dd>长度统一换算成毫米。对照参考外形、毛坯余量和带上下偏差的孔径。形位公差与闭合尺寸链需另行复核。</dd>
+          <dt>重量与单位</dt><dd>图纸重量按标注精度换算为区间，再与报价表净重比较。</dd>
+          <dt>判定与隐私</dt><dd>规则引擎在浏览器内运行。导入文件和人工判定仅保留至本页刷新。对外报告只列确认成立的发现。</dd>
+        </dl></div>
+        <div class="card pad"><h2>演示评测</h2><p>12 组虚构数据，按全部 17 条规则评测。结果仅适用于这些样例。</p><div class="metrics" id="metrics"></div><details><summary>逐项结果</summary><div class="scroll"><table id="evaluation"></table></div></details></div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="importDialog">
+  <form method="dialog" class="panelTitle">导入询价图纸<button class="close" aria-label="关闭">×</button></form>
+  <div class="pad">
+    <p>同一零件每种文件选一份，可以分次添加。所有内容仅在当前浏览器中读取。</p>
+    <div id="drop"><button id="pickf" class="secondary">选择本机文件</button><p>或将 PDF、STEP / STP、XLSX / XLS 拖到这里</p><input type="file" id="fin" multiple hidden accept=".pdf,.step,.stp,.xls,.xlsx"></div>
+    <div id="pending"></div><div id="importError" role="alert"></div>
+    <div class="next"><a href="samples/demo-files.zip" download>下载 12 套虚构文件</a><button class="primary" id="importNow" disabled>开始识别</button></div>
+  </div>
+</dialog>
+<div id="tour" hidden><strong id="tourStep"></strong><span id="caption"></span><div class="actions"><button id="prevStep" aria-label="上一步">←</button><button id="nextStep" aria-label="下一步">→</button><button id="endTour" aria-label="退出演示">×</button></div></div>
+<div id="message" role="status" hidden></div>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/pdf.worker.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="engine.js"></script>
+<script src="examples.js"></script>
+<script src="review.js"></script>
+</body></html>

@@ -1,0 +1,195 @@
+/* The paper grows with its text. Only the opening animation uses a fixed 840 × 560 canvas. */
+#personal-folder-stage[data-phase=dossier]{
+  display:flex;inset:75px 0 67px;overflow:auto;overscroll-behavior:contain;
+  perspective:none;touch-action:pan-y pinch-zoom;cursor:default
+}
+#personal-folder-stage[data-phase=dossier] #folder-reveal{
+  flex:none;position:relative;inset:auto;margin:auto;height:auto;will-change:auto;
+  zoom:var(--reading-scale);transform:none;pointer-events:auto;cursor:zoom-in
+}
+#personal-folder-stage #folder-reveal #folder-sheet{position:relative;height:auto;display:flow-root}
+#personal-folder-stage #folder-reveal .dossier-paper{
+  position:relative;inset:auto;margin:29px 45px 28px;padding:18px 0 13px 21px;min-height:503px
+}
+#personal-folder-stage #folder-reveal .dossier-copy{
+  display:grid;width:359px;min-height:470px;grid-template-rows:auto 1fr auto;
+  user-select:text;-webkit-user-select:text
+}
+#personal-folder-stage .dossier-copy :is(.dossier-profile,.dossier-details,.dossier-footer){position:relative;inset:auto;width:auto;min-width:0}
+#personal-folder-stage .dossier-copy .dossier-name{white-space:normal;overflow-wrap:anywhere;font-size:66px;line-height:1;letter-spacing:-4.3px}
+#personal-folder-stage .dossier-copy .dossier-title strong{font-size:29px}
+#personal-folder-stage .dossier-copy .dossier-title>span{font-size:15px}
+#personal-folder-stage .dossier-copy .dossier-motto{padding:3px 0 5px;line-height:1.35}
+#personal-folder-stage .dossier-copy .dossier-row{min-width:0;gap:9px}
+#personal-folder-stage .dossier-copy .dossier-row>span:first-child{width:72px;line-height:1.18;overflow-wrap:anywhere}
+#personal-folder-stage .dossier-copy .dossier-row small{font:8px/1.35 Arial,sans-serif;letter-spacing:.02em}
+#personal-folder-stage .dossier-copy .dossier-name-row{min-height:39px;padding:2px 64px 2px 0}
+#personal-folder-stage .dossier-copy .dossier-hand{overflow-wrap:anywhere;min-width:0}
+#personal-folder-stage .dossier-copy .dossier-details{display:grid;grid-auto-rows:auto;align-content:stretch}
+#personal-folder-stage .dossier-details .dossier-row{
+  min-height:37px;align-items:flex-start;padding:5px 0;line-height:1.32
+}
+#personal-folder-stage .dossier-details .dossier-row>span:first-child{margin-block:1px}
+#personal-folder-stage .dossier-details .dossier-row :is(p,.dossier-skills){
+  min-width:0;flex:1;max-height:none;overflow:visible;margin:0;white-space:pre-line;
+  overflow-wrap:anywhere;font:13.25px/1.33 'Kaiti SC',STKaiti,KaiTi,'Songti SC',serif;
+  align-self:center;text-wrap:pretty
+}
+#personal-folder-stage .dossier-details .dossier-skills{
+  display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;line-height:1.35
+}
+#personal-folder-stage .dossier-details .dossier-skills>span{display:flex;align-items:baseline;gap:5px;min-width:0;max-width:100%;white-space:normal}
+#personal-folder-stage .dossier-details .dossier-skills>span>span{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+#personal-folder-stage .dossier-details .skill-unit{display:inline-block;max-width:100%;white-space:pre-wrap}
+#personal-folder-stage .dossier-details .dossier-skills i{width:12px;height:12px;font-size:14px;line-height:10px;align-self:flex-start;margin-top:2px}
+#personal-folder-stage .dossier-copy .dossier-footer{height:37px;padding-top:5px}
+#personal-folder-stage .dossier-copy .dossier-globe{width:31px;height:31px}
+#personal-folder-stage .dossier-copy .dossier-signature{font-size:23px}
+#personal-folder-stage #folder-pull .dossier-copy{position:absolute;left:20px;top:20px;width:359px}
+.file-text dd{white-space:pre-wrap;overflow-wrap:anywhere}
+.file-scene .file-controls{bottom:12px}
+.file-scene .file-controls button{padding:9px 17px}
+
+#personal-folder-stage .decoration-chick img{object-fit:contain}
+/* The sticker, the key ring and its clear sleeve use the same beaded character. */
+:is(#personal-folder-stage,.mini-archive) .folder-snack img.ip-mini{
+  width:84%;height:72%;top:24%;left:-2%;object-fit:contain;transform:rotate(-10deg);filter:drop-shadow(1px 2px 1px #40031866)
+}
+#personal-folder-stage .dossier-sticker{left:317px;top:88px;transform-origin:0 0;transform:scale(.62) rotate(-4deg);z-index:10}
+@media(hover:none){.dossier-paper.pinned .charm-pack{pointer-events:auto}}
+.charm-trigger{position:absolute;inset:-8px;background:none;z-index:12;padding:0;cursor:pointer}
+.charm-pack{
+  pointer-events:none;position:absolute;left:222px;top:26px;z-index:24;width:303px;height:448px;
+  opacity:0;transform:translate(-16%,-15%) rotate(-9deg) scale(.24);
+  transition:opacity .18s,transform .42s cubic-bezier(.22,.85,.32,1.21);
+  filter:drop-shadow(5px 17px 16px #160b0152)
+}
+.charm-wrap{
+  position:absolute;inset:0;transform:rotate(9deg);background:linear-gradient(126deg,#d9a16a,#f5c38b 24%,#cf834a 77%,#efad70);
+  border-radius:5px;box-shadow:inset 4px 3px 9px #fff8,0 2px 4px #36140077;border:1px solid #92542f
+}
+.charm-wrap:after{
+  content:"";position:absolute;inset:59px 3px 3px;z-index:5;border:2px solid #fff6;border-radius:3px;
+  box-shadow:inset 3px 4px 7px #fffc,inset -6px -6px 9px #fff7;
+  background:linear-gradient(128deg,#fffa,transparent 6% 18%,#fff4 19%,transparent 21% 64%,#fff2 65%,transparent 67% 92%,#fff7 99%)
+}
+.charm-header{display:flex;justify-content:space-between;padding:14px 84px 14px 18px;align-items:center;color:#211810}
+.charm-header b{font:1000 32px/.96 'Arial Black',sans-serif;letter-spacing:-2px}
+.charm-header small{font:700 8px/1.26 var(--type-display)}
+.charm-wrap .bead-wizard{
+  position:absolute;height:350px;width:226px;object-fit:contain;top:69px;left:37px;
+  transform:rotate(-11deg);filter:drop-shadow(3px 5px 2px #431a047d)
+}
+.charm-end{position:absolute;bottom:13px;left:17px;font:700 10px var(--type-display)}
+#personal-folder-stage .charm-pack .folder-snack{position:absolute;right:-30px;left:auto;top:7px;transform:rotate(-12deg) scale(1.14);box-shadow:3px 5px 8px #3217164d}
+.dossier-paper.pinned .charm-pack{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+@media(prefers-reduced-motion:no-preference){
+  .pinned .bead-wizard{transform-origin:50% 6%;animation:charm-swing .83s ease-out}
+  @keyframes charm-swing{0%{transform:rotate(-21deg)}43%{transform:rotate(-6deg)}74%{transform:rotate(-13deg)}100%{transform:rotate(-11deg)}}
+}
+
+/* Four tear-off prints share one clipped edge, pivot, paper clip and hit area. */
+#personal-folder-stage .print-book{
+  position:absolute;right:33px;top:calc(50% - 236px);z-index:2;width:300px;height:447px;
+  transform:rotate(-2deg);isolation:isolate;cursor:pointer;user-select:none
+}
+#personal-folder-stage .print-book .dossier-poster{
+  inset:0;transform:none;transform-origin:0 50%;backface-visibility:hidden;
+  overflow:hidden;pointer-events:none
+}
+#personal-folder-stage .print-book .dossier-poster-under{top:3px;right:-4px;transform:rotate(-.1deg);z-index:0}
+#personal-folder-stage .print-book .dossier-clip{right:auto;left:24px;top:-25px;pointer-events:none}
+#personal-folder-stage .print-book .poster-heading strong{font-size:34px;padding-left:43px}
+#personal-folder-stage .print-book .poster-heading{padding-bottom:2px}
+#personal-folder-stage .print-book .dossier-smile{right:-56px;top:40px;z-index:1;pointer-events:none}
+#personal-folder-stage .print-open{position:absolute;inset:0;z-index:9;touch-action:pan-y pinch-zoom;padding:0}
+#personal-folder-stage .print-open:focus-visible{outline:3px solid #4976ff;outline-offset:4px}
+#personal-folder-stage .print-tab{
+  position:absolute;right:-38px;top:calc(138px + var(--rank)*50px);width:45px;height:44px;z-index:1;
+  font:700 14px/1 var(--type-display);padding:0 1px 0 6px;letter-spacing:-.02em;border-radius:0 5px 5px 0;
+  color:var(--ink,#171816);background:linear-gradient(90deg,#05051b40,transparent 40%),var(--tab);
+  box-shadow:0 1px 2px #14160c38,inset 0 1px 1px #fff7;transition:transform .18s
+}
+.print-tab.tab-vibe{--tab:#bdff37}
+.print-tab.tab-social{--tab:#fd543c;--ink:#260903}
+.print-tab.tab-film{--tab:#9ddfff}
+.print-tab.tab-fun{--tab:#4c2ca0;--ink:white}
+#personal-folder-stage .print-tab:is([aria-pressed=true],:focus-visible,:hover){transform:translateX(7px);text-decoration:underline;text-underline-offset:3px}
+#personal-folder-stage .print-book .section-print{background:var(--stock);color:var(--text,#161817);padding:12px}
+.print-face{position:relative;width:100%;height:100%;overflow:hidden;border:1px solid currentColor;isolation:isolate}
+.print-face:after{
+  content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:linear-gradient(177deg,transparent 24%,#fff1 25%,transparent 26% 66%,#1317140a 67%,transparent 68%),repeating-linear-gradient(115deg,transparent 0 2px,#201e2610 2px 3px)
+}
+.print-byline,.print-foot{position:absolute;z-index:5;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between}
+.print-byline{top:9px;left:54px;font:700 11px/1.2 var(--type-display);letter-spacing:.06em;text-transform:uppercase}
+.print-byline b{font-variant-numeric:tabular-nums}
+.print-foot{bottom:0;height:49px;border-top:1.5px solid currentColor;font:750 23px/1 -apple-system,'PingFang SC',var(--type-ui);letter-spacing:-.035em}
+.print-foot svg{width:24px;transition:transform .22s}
+.print-book:has(.print-open:hover) .print-foot svg{transform:translate(2px,-2px)}
+
+/* Vibe Coding — a pair of proof windows, printed over the original acid file. */
+.print-vibe{--stock:#bdff33}
+.dev-graph{position:absolute;inset:33% 0 49px;background:linear-gradient(#171d211a 1px,transparent 1px),linear-gradient(90deg,#171d211a 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(transparent,#000 45%)}
+.dev-title,.dev-sun{position:absolute;z-index:1;color:#111318}
+.dev-title{left:10px;top:61px;font:1000 60px/.89 'Arial Black',Arial,sans-serif;letter-spacing:-4.4px;transform:scaleY(1.13);transform-origin:left top}
+.dev-sun{right:14px;top:56px;font:54px/1 Arial,sans-serif}
+.dev-window{position:absolute;background:#111318;border:3px solid #121315;padding-top:13px;overflow:hidden;border-radius:7px;box-shadow:4px 5px 0 #101413;transform:rotate(7deg);width:144px;height:130px;right:22px;top:192px}
+.dev-window:before{content:'';position:absolute;left:4px;top:2px;width:5px;height:5px;border-radius:50%;background:#bdff33;box-shadow:9px 0 #f3ffd2,18px 0 #f3ffd2}
+.dev-window.front{left:22px;top:214px;transform:rotate(-7deg);width:148px;height:133px}
+.dev-window img{width:100%;height:100%;object-fit:cover;object-position:50% 48%}
+.dev-cursor{position:absolute;z-index:2;bottom:57px;right:21px;width:60px;transform:rotate(-11deg)}
+
+/* The social print borrows the site's own pixel sprite and a two-colour halftone. */
+.print-social{--stock:#fff3cf;--text:#d82919}
+.social-head{position:absolute;top:53px;left:13px;right:12px;font:italic 900 78px/.93 Georgia,'Times New Roman',serif;letter-spacing:-6px;border-bottom:5px solid;padding-bottom:6px}
+.social-head span{position:absolute;right:4px;top:2px;font:36px/1 Arial}
+.social-rays{position:absolute;inset:147px 0 53px;background:repeating-conic-gradient(from 6deg,#ff704a33 0deg 10deg,transparent 10deg 20deg)}
+.social-rays:before{content:'';position:absolute;inset:0;background:radial-gradient(#e33124a6 .8px,transparent 1px) 0 0/5px 5px;mask-image:radial-gradient(ellipse,transparent 27%,#000)}
+.print-social .paper-chick{position:absolute;width:157px;height:auto;top:171px;left:57px;transform:rotate(-7deg);filter:drop-shadow(4px 5px 0 #ac241c);image-rendering:pixelated}
+.heart-note{position:absolute;width:61px;top:149px;right:23px;transform:rotate(11deg)}
+.social-spark{position:absolute;top:195px;left:22px;font:37px/1 Arial}
+.social-spark.small{top:298px;left:218px;font-size:25px}
+
+/* A camera proof against the pale blue sky of the film entrance. */
+.print-film{--stock:linear-gradient(171deg,#034da7,#238fe5 39%,#a9e5ff 67%,#057acc 92%,#0351a6);--text:white}
+.print-film .print-face{border-color:#ffffffa8}
+.cinema-sky{position:absolute;inset:131px 0 62px;background:radial-gradient(ellipse 82% 31% at 99% 78%,white,transparent 70%),radial-gradient(ellipse 75% 23% at 10% 54%,#fff,transparent 72%),radial-gradient(ellipse 45% 17% at 100% 30%,#f9ffffc9,transparent 80%)}
+.cinema-title{position:absolute;top:52px;left:7px;font:italic 70px/1 'Times New Roman',serif;letter-spacing:-4px;text-shadow:1px 2px 6px #003d9e44}
+.film-cam{position:absolute;left:56px;top:135px;width:163px;transform:rotate(8deg);filter:drop-shadow(3px 10px 9px #07467480)}
+.viewfinder{position:absolute;inset:134px 16px 89px}
+.viewfinder i{position:absolute;left:0;top:0;width:20px;height:19px;border:0 solid white;border-width:2px 0 0 2px}
+.viewfinder i:nth-child(even){right:0;left:auto;transform:scaleX(-1)}
+.viewfinder i:nth-child(n+3){bottom:0;top:auto;scale:1 -1}
+.film-flare{position:absolute;top:194px;left:30px;font:50px/1 serif;text-shadow:0 0 16px white}
+.film-edge{position:absolute;bottom:61px;left:16px;right:16px;display:flex;justify-content:space-between;font:11px/1.3 monospace}
+
+/* Neon cabinet against a violet perspective grid. */
+.print-fun{--stock:#191035;--text:#fffbca}
+.print-fun .print-face{background:radial-gradient(ellipse at 50% 61%,#bf3cf2,#331065 58%,#0c0622 91%);border-color:#b98ffc}
+.arcade-sunset{position:absolute;left:40px;top:134px;width:197px;height:197px;border-radius:50%;background:linear-gradient(#ffdf56,#ff4196 60%,#ff429530);mask-image:repeating-linear-gradient(black 0 10px,transparent 10px 13px)}
+.arcade-floor{position:absolute;left:-100%;right:-100%;height:165px;top:265px;transform-origin:top;transform:perspective(130px) rotateX(56deg);background:linear-gradient(#ed67ff 1px,transparent 1px),linear-gradient(90deg,#ed67ff 1px,transparent 1px),linear-gradient(#270744,#4b147f);background-size:28px 22px,28px 22px,100% 100%}
+.pixel-title{position:absolute;top:63px;left:0;right:0;text-align:center;font:48px/.9 FolderPixel,monospace;letter-spacing:.006em;transform:scaleX(1.18);color:#fff9a9;text-shadow:3px 3px #ff4a99,-2px -2px #29d5fd}
+.print-machine{position:absolute;top:123px;left:49px;width:175px;transform:rotate(9deg);filter:drop-shadow(3px 6px 4px #030010aa)}
+.print-fun :is(.star-a,.star-b){position:absolute;font:28px/1 Arial;top:175px;left:22px}
+.print-fun .star-b{top:296px;left:230px;font-size:18px}
+.print-fun .print-foot{background:#200c42;box-shadow:0 0 0 12px #200c42}
+
+@media(max-width:760px){
+  #personal-folder-stage[data-phase=dossier]{inset:70px 0 64px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal,#personal-folder-stage[data-phase=dossier] #folder-reveal #folder-sheet{width:405px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-paper{margin:20px 13px 15px;padding:18px 12px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-paper-stack{inset:24px 10px 11px 16px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-copy{width:100%;min-height:0}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-name{font-size:62px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-sticker{left:302px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-details .dossier-row{padding:9px 0}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-details .dossier-row :is(p,.dossier-skills){font-size:15px;line-height:1.45}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-footer{margin-top:6px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .print-book{position:relative;inset:auto;margin:41px auto 25px 4px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-cloth{left:110px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-fineprint{right:17px;bottom:7px}
+  #personal-folder-stage[data-phase=dossier] #folder-reveal .dossier-blue-stamp{bottom:22px}
+  .charm-pack{left:37px;top:46px}
+}
+@media(prefers-reduced-motion:reduce){.print-tab,.charm-pack{transition:none!important}}

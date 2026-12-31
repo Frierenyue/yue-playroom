@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="game-static-demo" content="true">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ede7da"><meta name="description" content="再睡五分钟：和朋友一起裹着被窝，赶在闹钟响前滑到工位。">
+  <title>再睡五分钟 · Five More Minutes</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./plush.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+  <div id="stage"></div><div id="player-labels" aria-hidden="true"></div>
+  <header class="masthead"><a class="brand" href="./" aria-label="再睡五分钟首页"><span class="brand-orb">z</span><span>FIVE MORE MINUTES<small>被窝通勤俱乐部</small></span></a><div class="top-actions"><button id="camera-reset" class="glass small" aria-label="重置跟随镜头">↺ 视角</button><button id="sound" class="glass small" aria-label="关闭声音" aria-pressed="true">♪ 声音开</button><button id="quality" class="glass small" aria-label="切换画面质量">画质 · 细腻</button><button id="fullscreen" class="glass small" aria-label="全屏游戏">⛶</button></div></header>
+  <main id="home" class="home">
+    <div class="home-copy"><span class="eyebrow"><span class="sun-icon">☀</span> 今日宜赖床，也宜结伴上班。</span><h1>再睡<br><span>五分钟</span><sup>z z z</sup></h1><p class="intro">身体在赶路，灵魂还没起床。</p></div>
+    <section class="boarding glass" aria-label="开始游戏">
+      <div id="setup">
+        <div class="modes" role="group" aria-label="游玩方式"><button class="mode active" data-mode="solo" aria-pressed="true">自己练习</button><button class="mode" data-mode="duo" aria-pressed="false">同屏双人</button><button class="mode" data-mode="network" aria-pressed="false" disabled title="此展示版支持单人及同屏双人">联机暂不可用</button></div>
+        <p id="mode-note" class="mode-note">先熟悉床垫的脾气，随时再叫上朋友。</p>
+        <button id="skin-open" class="wardrobe-entry"><span class="fabric-chip"></span><span>换一床被窝<small id="skin-summary">晴空蓝 · 云朵</small></span><span>↗</span></button>
+        <button id="start" class="primary">再睡一会儿，出发 <span>→</span></button>
+        <button id="join-open" class="text-button hidden">输入房间码加入</button>
+      </div>
+      <div id="lobby" class="hidden"><div class="room-heading"><span>你的被窝房间</span><button id="leave-room" class="text-button">退出</button></div><button id="copy-code" class="room-code" title="复制房间码"></button><div id="roster" class="roster"></div><button id="lobby-skin" class="text-button">装扮我的被窝 ↗</button><button id="copy-invite" class="secondary">复制邀请链接</button><button id="room-start" class="primary">一起出发 <span>→</span></button><p id="room-note" class="mode-note">朋友连接同一 Wi-Fi 后，打开邀请链接即可加入。</p></div>
+    </section>
+    <div class="chapter-heading"><span>今天的通勤路线</span><button id="help-open" class="text-button">怎么玩 ↗</button></div>
+    <nav class="chapters" aria-label="选择关卡"><button class="chapter active" data-level="0"><span class="chapter-number">01</span><span><b>被窝出发</b><small>云朵公寓</small></span><span class="chapter-check"></span></button><button class="chapter" data-level="1"><span class="chapter-number">02</span><span><b>下一站，醒来</b><small>晴空线 · 早安站</small></span><span class="chapter-check"></span></button><button class="chapter" data-level="2"><span class="chapter-number">03</span><span><b>睁眼已到岗</b><small>玻璃花园</small></span><span class="chapter-check"></span></button></nav>
+    <p class="home-foot"><span class="live-dot"></span> 展示版 · 单人 / 同屏双人 · 暂不支持跨设备联机</p>
+  </main>
+  <div id="scene-caption" class="scene-caption"><span class="caption-line"></span><b>晴空线 · 早安站</b><span>下一站，醒来。</span></div>
+  <aside class="morning-note" aria-label="早晨七点五十五分"><span>距离起床，还差一个好梦</span><b>07<span>:</span>55</b><small>MONDAY, AGAIN.</small></aside>
+  <div class="room-hint">拖动小屋 · 换个角度赖床</div>
+  <section id="hud" class="hud hidden" aria-label="游戏状态"><div class="mission glass"><span id="level-kicker" class="eyebrow"></span><h2 id="level-title"></h2><p id="objective"></p><p id="routine-status" class="routine-status"></p><div id="route-progress" class="route-progress" aria-label="六段通勤进度"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div></div><div class="right-hud"><div class="alarm glass"><span>距离闹钟响</span><b id="timer">20:00</b><div id="sleep-bar"><i></i></div></div><button id="pause" class="glass pause" aria-label="暂停游戏">Ⅱ</button></div></section>
+  <div class="split-divider" aria-hidden="true"></div><div class="split-label split-one">1P</div><div class="split-label split-two">2P</div><div id="status-strip" class="status-strip hidden"><span id="ready-count"></span><span id="net-status"></span></div>
+  <div id="boss-alert" class="boss-alert glass hidden" role="status"><b></b><span></span></div><div id="hint" class="hint glass hidden"></div><div id="action-progress" class="action-progress hidden"><i></i></div><div id="timing-dial" class="timing-dial glass hidden" aria-label="指针进绿区时点互动"><span>等指针进绿区 · 点一下互动</span><div><b></b><i></i></div></div>
+  <div id="controls" class="controls glass hidden"><span><kbd>W A S D</kbd> 移动</span><span><kbd>E / 左键</kbd> 操作、抓取</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Shift</kbd> 充气</span><span class="extra-control"><kbd>C</kbd> 侧身</span><button data-action="rescue" class="rescue-button">长按回队友</button><span id="p2-help" class="hidden">P2：方向键 / K 抓 / L 跳 / J 充气 / H 返回</span></div>
+  <div id="touch" class="touch hidden"><div id="joystick" aria-label="拖动控制方向"><div id="stick"></div></div><div class="touch-actions"><button data-action="grab">互动</button><button data-action="jump">跳跃</button><button data-action="inflate">充气</button><button data-action="roll" class="roll-touch">侧身</button><button data-action="rescue" class="rescue-touch">长按回队友</button></div></div>
+  <div id="cinema" class="cinema hidden" aria-live="polite"><div id="dream-flash" class="dream-flash"></div><div class="cinema-copy"><span id="cinema-kicker"></span><h2 id="cinema-title"></h2><p id="cinema-description"></p></div></div>
+  <dialog id="skin-dialog" class="dialog glass wardrobe"><button class="close-dialog" aria-label="关闭">×</button><span class="eyebrow">MY FIVE MORE MINUTES</span><h2>今天，睡哪一床？</h2><div id="skin-players" class="modes"><button class="mode active" data-skin-player="0">玩家 1</button><button class="mode" data-skin-player="1">玩家 2</button></div><div id="skin-preview" class="skin-preview" aria-label="被窝装扮实时预览"></div><div class="wardrobe-heading"><b>被套颜色</b><span id="color-name">晴空蓝</span></div><div id="swatches" class="swatches" role="group" aria-label="选择被套颜色"></div><div class="wardrobe-heading"><b>睡意花纹</b><span id="pattern-name">云朵</span></div><div class="patterns" role="group" aria-label="选择被套花纹"><button data-pattern="plain"><i>○</i>纯色</button><button data-pattern="stripe"><i>≋</i>条纹</button><button data-pattern="cloud"><i>☁</i>云朵</button><button data-pattern="stars"><i>✧</i>星星</button></div><p class="fineprint">装扮自动保存。脚下的颜色圈是你的玩家标记。</p><button id="skin-done" class="primary">就这床，舒服 <span>✓</span></button></dialog>
+  <dialog id="join-dialog" class="dialog glass"><form id="join-form"><button type="button" class="close-dialog" aria-label="关闭">×</button><span class="eyebrow">一起赖床</span><h2>钻进朋友的被窝房间</h2><label for="nickname">你的称呼</label><input id="nickname" maxlength="12" autocomplete="nickname" placeholder="不填也行，先睡为敬"><label for="room-input">六位房间码</label><input id="room-input" maxlength="6" autocomplete="off" placeholder="例如 A1B2C3" pattern="[A-Fa-f0-9]{6}" required><p id="join-network-note" class="fineprint">联机设备需连接同一 Wi-Fi，并打开同一个游戏地址。</p><button type="submit" class="primary">加入房间 →</button><p id="join-error" class="error" role="alert"></p></form></dialog>
+  <dialog id="help-dialog" class="dialog glass"><button class="close-dialog" aria-label="关闭">×</button><span class="eyebrow">被窝驾驶指南</span><h2>会跳的被窝，更难叫醒。</h2><div class="help-rows"><p><kbd>W A S D</kbd><span>按当前镜头方向移动，松手会自动慢下来。</span></p><p><kbd>E / 左键</kbd><span>点一下操作按钮、衣柜和烤面包机；按住抓取物品、牙刷或队友，松开放手。刷牙时来回移动，不用原地等进度条。</span></p><p><kbd>空格</kbd><span>跳跃，拍停共享闹钟、跳台阶、接早餐。柱子旁按住 E ＋ 空格攀爬。</span></p><p><kbd>Shift</kbd><span>按住给被窝充气，变胖挤人。在桥头圆垫充气，队友过桥后按住对岸 E 拉杆接应。一个人可用旁边的黄色箱子压垫。</span></p><p><kbd>C</kbd><span>侧身、稳住，挣脱队友和通过窄缝。松开方向键也会自动慢下来。</span></p></div><p>鼠标右键拖动环顾，滚轮调整远近。触控板双指左右滑动环顾、上下滑动调整远近；用 E 互动更方便。也可用 Q / R 环顾。</p><p>一个人点亮存档，全队都能跟上。掉落后或长按“回队友”会到全队最远存档点，机关和准备进度保留。</p><p class="fineprint">双人：玩家 2 用方向键移动、K 互动、L 跳跃、J 充气、N 侧身、H 返回；U / O 环顾。玩家 1 可长按 F 返回。触屏使用摇杆和互动、跳跃、充气按钮，拖动画面环顾。Esc 暂停。</p><button class="primary close-help">知道了，继续睡 →</button></dialog>
+  <div id="overlay" class="overlay hidden"><section class="result glass" role="dialog" aria-modal="true" aria-labelledby="result-title"><span id="result-icon" class="result-icon">☀</span><span id="result-kicker" class="eyebrow"></span><h2 id="result-title"></h2><p id="result-description"></p><div id="stats" class="stats"></div><button id="result-primary" class="primary"></button><button id="result-secondary" class="secondary"></button><button id="result-home" class="text-button">回到通勤大厅</button></section></div>
+  <div id="toast" class="toast glass hidden" role="status"></div>
+  <div id="loading" class="loading"><span class="loading-orb">z</span><b>正在铺好被窝…</b><p>第一次载入需要几秒钟</p></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

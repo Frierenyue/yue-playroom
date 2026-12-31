@@ -1,5 +1,5 @@
-# 虹口小鸡 · PLAYROOM
+# PLAYROOM
 
-公开互动作品集：https://frierenyue.github.io/hongkou-chick-playroom/
+https://frierenyue.github.io/yue-playroom/
 
-此仓库仅包含公开展示内容，不包含编辑入口或密钥。
+公开展示版。作品编辑入口需要所有者登录，站内保存不会自动修改此仓库。

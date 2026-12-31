@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1000" viewBox="0 0 680 1000">
+<defs>
+ <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".23"/></feComponentTransfer><feBlend in="SourceGraphic" mode="multiply"/></filter>
+ <linearGradient id="kraft" x2=".8" y2="1"><stop stop-color="#d9b892"/><stop offset=".32" stop-color="#c9a57f"/><stop offset=".67" stop-color="#d5b18a"/><stop offset="1" stop-color="#bf9872"/></linearGradient>
+ <linearGradient id="crease" x1="0" x2="1"><stop stop-color="#674d33" stop-opacity="0"/><stop offset=".48" stop-color="#fff8de" stop-opacity=".12"/><stop offset=".52" stop-color="#77512d" stop-opacity=".14"/><stop offset="1" stop-color="#fff6e3" stop-opacity="0"/></linearGradient>
+ <linearGradient id="fold" x2="0" y2="1"><stop stop-color="#704e2b" stop-opacity=".2"/><stop offset=".45" stop-color="#fcebd7" stop-opacity=".2"/><stop offset=".65" stop-color="#c4a27b" stop-opacity="0"/></linearGradient>
+ <radialGradient id="worn"><stop stop-color="#fbe4c7" stop-opacity=".32"/><stop offset="1" stop-color="#fbe4c7" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="680" height="1000" fill="url(#kraft)"/>
+<g filter="url(#paper)"><rect width="680" height="1000" fill="#d0ad87" fill-opacity=".12"/></g>
+<path d="M0 50 37 35 30 450 47 800 32 995H0Z" fill="#6c503a" opacity=".07"/><path d="M648 0 659 340 650 720 664 1000H680V0Z" fill="#fff5df" opacity=".11"/>
+<path d="M26 0h55l-7 204-18 94-18 387-11 293H0L16 735 25 336Z" fill="url(#crease)"/><path d="M572 0h40l15 189-15 211 23 185-18 415h-35l15-278-8-331 9-203Z" fill="url(#crease)"/>
+<path d="M0 129q140 9 310 0t370 3v29q-184-11-359-3T0 153Z" fill="url(#fold)"/><path d="M0 905q215 2 355 13t325 0v35q-196-14-329-10T0 931Z" fill="url(#fold)"/>
+<ellipse cx="122" cy="270" rx="80" ry="270" fill="url(#worn)" transform="rotate(-18 122 270)"/><ellipse cx="512" cy="675" rx="101" ry="254" fill="url(#worn)" transform="rotate(23 512 675)"/>
+<g fill="none" stroke-linecap="round"><path d="m9 44 32 16-11 65M670 18l-33 32 15 65M14 991l22-27 109 5M642 995l-8-30 38-18" stroke="#6a4a30" stroke-opacity=".2" stroke-width="2"/><path d="m11 41 32 16-11 65M672 20l-31 32 13 65M16 993l22-27 109 5M640 997l-8-30 38-18" stroke="#fff4df" stroke-opacity=".35" stroke-width="2"/><path d="m50 390 15 57-7 32m531 96-12 77 14 55m-340 45 38 6 46-4" stroke="#76583c" stroke-opacity=".11" stroke-width="1.5"/></g>
+<g fill="#4e3729" opacity=".17"><circle cx="71" cy="256" r="1.4"/><circle cx="409" cy="120" r="1.5"/><circle cx="600" cy="719" r="1"/><circle cx="300" cy="877" r="1.2"/><circle cx="102" cy="777" r="1"/><circle cx="520" cy="421" r="1.6"/></g>
+</svg>

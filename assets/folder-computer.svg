@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="480" viewBox="0 0 390 360">
+<defs>
+ <linearGradient id="room" x2="1" y2="1"><stop stop-color="#050705"/><stop offset=".65" stop-color="#161a12"/><stop offset="1" stop-color="#030603"/></linearGradient>
+ <linearGradient id="beige" x2="1" y2="1"><stop stop-color="#d0b58b"/><stop offset=".4" stop-color="#e2c59b"/><stop offset=".7" stop-color="#b49b78"/><stop offset="1" stop-color="#7b6950"/></linearGradient>
+ <linearGradient id="screen" x2=".9" y2="1"><stop stop-color="#dcff3d"/><stop offset=".62" stop-color="#abef25"/><stop offset="1" stop-color="#5e9a20"/></linearGradient>
+ <linearGradient id="chair" x2="1" y2=".3"><stop stop-color="#020502"/><stop offset=".8" stop-color="#0e130d"/><stop offset=".94" stop-color="#32362c"/><stop offset="1" stop-color="#060a05"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#c8ee7c" stop-opacity=".11"/><stop offset="1" stop-color="#8db553" stop-opacity="0"/></radialGradient>
+ <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0v6M3 0v6" stroke="#606b4e" stroke-opacity=".16" stroke-width=".6"/></pattern>
+ <pattern id="dots" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".6" r=".5" fill="#bfc5ae" opacity=".25"/></pattern>
+ <filter id="rough"><feTurbulence baseFrequency=".53" numOctaves="2" seed="8" result="grain"/><feColorMatrix in="grain" type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".14"/></feComponentTransfer><feBlend in="SourceGraphic" mode="multiply"/></filter>
+ <filter id="moon"><feTurbulence type="fractalNoise" baseFrequency=".13" numOctaves="3" seed="19"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+ <clipPath id="moonclip"><circle cx="71" cy="74" r="31"/></clipPath>
+</defs>
+<rect x="2" y="1" width="386" height="358" fill="url(#room)"/>
+<rect x="2" y="1" width="386" height="286" fill="url(#mesh)"/>
+<path d="M2 0h120v247H2Z" fill="#080a07" stroke="#33372a" stroke-width="1.2"/>
+<path d="M10 9h103v164H10Z" fill="#020402" stroke="#24271d"/>
+<circle cx="71" cy="74" r="31" fill="#373d31"/><g clip-path="url(#moonclip)"><circle cx="71" cy="74" r="31" fill="#57604c" filter="url(#moon)"/><circle cx="86" cy="68" r="33" fill="#050805"/></g>
+<path d="M9 189h101M9 196h75M9 201h91" stroke="#3f4634" stroke-width="1"/>
+<path d="M2 244h386v7H2Z" fill="#5f6655"/><path d="M2 251h386v8H2Z" fill="#151a12"/>
+<ellipse cx="195" cy="186" rx="139" ry="134" fill="url(#glow)"/>
+<g transform="rotate(-2 196 184)">
+ <path d="m125 104 134-4 8 142-142 2Z" fill="#5b5140" stroke="#d6c19b" stroke-width="1.5"/>
+ <path d="m125 104 10 8 118-4 6-8Z" fill="#ead2a9"/><path d="m253 108 6-8 8 142-12-6Z" fill="#897756"/>
+ <path d="m135 112 118-4 2 128-120 4Z" fill="url(#beige)" filter="url(#rough)"/>
+ <path d="m140 125 108-3 1 83-108 4Z" fill="#514e36" stroke="#efddb8" stroke-width="2"/>
+ <path d="M147 130q47-7 94-2 6 36 2 67-48 7-95 3-5-32-1-68Z" fill="url(#screen)" stroke="#1f3620" stroke-width="2.5"/>
+ <path d="M151 133q35-5 71-2" stroke="#faffac" stroke-opacity=".7" stroke-width="2" fill="none"/>
+ <path d="M149 137h93m-94 4h94m-94 4h94m-94 4h94m-94 4h94m-94 4h94m-94 4h94m-94 4h94m-94 4h94m-94 4h94m-94 4h94m-94 4h94m-94 4h94m-94 4h94" stroke="#203e0a" stroke-width=".7" opacity=".1"/>
+ <text x="155" y="156" font-family="Impact,Arial Black,sans-serif" font-size="20" font-weight="900" fill="#132b0c" letter-spacing="-1">LET'S</text><text x="155" y="177" font-family="Impact,Arial Black,sans-serif" font-size="20" font-weight="900" fill="#132b0c" letter-spacing="-1">START.</text>
+ <path d="M211 168h23m-10-10 10 10-10 10" fill="none" stroke="#203d10" stroke-width="3.2" stroke-linecap="square"/>
+ <path d="M142 213h38v17h-38Z" fill="#e6d0a8"/><text x="144" y="218" font-family="Arial,sans-serif" font-weight="900" font-size="5" fill="#27271d">PERSONAL</text><text x="144" y="224" font-family="Arial,sans-serif" font-weight="900" font-size="5" fill="#27271d">ARCHIVE</text><text x="144" y="229" font-family="Arial,sans-serif" font-size="4" fill="#27271d">FILE 001</text>
+ <g fill="#b89f77" stroke="#594e35" stroke-width="1"><circle cx="195" cy="219" r="6"/><circle cx="212" cy="219" r="6"/><circle cx="230" cy="219" r="6"/></g><g fill="#ffe766"><circle cx="195" cy="218" r="2"/><circle cx="212" cy="218" r="2"/><circle cx="230" cy="218" r="2"/></g>
+ <path d="m131 112 3 3 4-1-1 4 3 3-4 1-1 4-3-3-4 1 1-4-3-3 4-1Z" fill="#e8df47" stroke="#725e28" stroke-width=".7"/>
+ <path d="m245 113 4 3 3-3 2 4-2 4 2 4-5-1-4 3-1-4-4-2 4-3Z" fill="#98bb52" stroke="#356b42" stroke-width=".7"/>
+ <path d="M131 166h6v15h-6Z" fill="#eae06a"/><path d="m130 173 8-7m-8 13 8-7" stroke="#9f5140" stroke-width="1.5"/>
+ <path d="m249 183 5-1 2 18-5 1Z" fill="#dc7353"/>
+ <path d="M181 240h29l6 10h-41Z" fill="#655d47" stroke="#cfc19e" stroke-width="1"/>
+</g>
+<path d="m85 257 209-5 25 17-247 8Z" fill="#74796a" stroke="#c8ccb9" stroke-width="1"/>
+<path d="m97 261 188-4 13 8-213 7Z" fill="#242a1d"/>
+<g stroke="#777e6b" stroke-width="1"><path d="m104 261-8 8m20-8-7 8m20-8-6 8m20-9-6 8m20-8-5 8m20-9-4 8m20-8-2 8m20-8-1 8m20-8 1 8m20-8 2 8m-155-6 183-4"/></g>
+<path d="M3 277h383v7H3Z" fill="#b0b5a2"/><path d="M3 284h383v15H3Z" fill="#30372a"/><path d="M5 298h381" stroke="#858c77" stroke-width="2"/>
+<path d="M288 232q5-14 17-15l39-5q18-2 15 17l-19 77-70 12Z" fill="url(#chair)" stroke="#c9ccbf" stroke-width="2"/>
+<path d="m285 239 19-19 40-3q10 0 9 10l-19 72-59 13Z" fill="#080c07"/>
+<path d="m270 303-47 1-23 19q-3 6 8 6l80-3 51-18Z" fill="#11160e" stroke="#9ba58a" stroke-width="1.5"/>
+<path d="M235 307v-19l-22-1m21 15 13 3m63-9v-13l-26-2" fill="none" stroke="#b4baa7" stroke-width="2.7"/>
+<path d="m267 327-2 20m-30 11 30-11 30 7" fill="none" stroke="#919a80" stroke-width="3"/>
+<path d="M5 306h162v49H5Z" fill="url(#dots)" opacity=".4"/>
+</svg>

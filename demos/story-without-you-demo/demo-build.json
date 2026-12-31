@@ -1,0 +1,83 @@
+{
+  "project": "story-without-you",
+  "version": "1.1.0",
+  "contentSha256": "46d0693c1362012ea06edee064498d681261fbfd0fde36d4614bff15652110f4",
+  "files": [
+    {
+      "path": ".nojekyll",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "art/assets.json",
+      "sha256": "39eb62b81e7ad6414bdb0f8e929834ebb23c80b5b01f3e1ead00f50dace3a161"
+    },
+    {
+      "path": "art/cinderella-cast.png",
+      "sha256": "05fac92ec3ed210d7778a5e0bde71aac28a9cc62857970d76589ab42cea278c3"
+    },
+    {
+      "path": "art/cinderella-world.png",
+      "sha256": "d9b1116b9f928b05bbc65ad00e463462cb4d6d2ab0bd79449050a3349357080e"
+    },
+    {
+      "path": "art/painted-skin-cast.png",
+      "sha256": "9d0b66d0a661df0e7ed02d75b8cd76f804ccb708bd9a1392153b60097fd85a3b"
+    },
+    {
+      "path": "art/painted-skin-world.png",
+      "sha256": "3f93616f106ee139ed3a31d521d61e11822dab192f71904f56bbd0599292366a"
+    },
+    {
+      "path": "art/taoyuan-cast.png",
+      "sha256": "af4ef3f8f66ef5a25a8ee0a7dc4c2ff12365e428acbf87cb0c2970397cf6186f"
+    },
+    {
+      "path": "art/taoyuan-world.png",
+      "sha256": "93f45764706bf1f31dceef905813a78f3529e57741ac05a4b594c00722eadab9"
+    },
+    {
+      "path": "art/white-bone-cast.png",
+      "sha256": "383d9c63eee168e7c7e80264933baba1841e934776b1f5807166cc91be3400cc"
+    },
+    {
+      "path": "art/white-bone-world.png",
+      "sha256": "d06ae0b08508daa69aa95ee0bc9c692cbcb9783239e419bbe0d902d887f3df45"
+    },
+    {
+      "path": "assets/index-BsTzl85u.js",
+      "sha256": "d2213c8930f814cc49fcd517e36be393c605e91a07c229ff7b906fd2c2a65e37"
+    },
+    {
+      "path": "assets/index-CfgErjU5.css",
+      "sha256": "e241d2433e83658a211e89871257612afa77b9dddb39a16d1eb4aa6f1aa7a88e"
+    },
+    {
+      "path": "fonts/OFL.txt",
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
+    },
+    {
+      "path": "fonts/serif-sc.ttf",
+      "sha256": "968be826d702638d29546002a5e24d8c55036ab441bbc09db9e22aee90d73606"
+    },
+    {
+      "path": "index.html",
+      "sha256": "773236989a766697ed9bfa485f2a50c8447c361ef3fb52b99d94a376c9b6a0fe"
+    },
+    {
+      "path": "licenses/React-DOM.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "path": "licenses/React.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "path": "licenses/Scheduler.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "path": "README.md",
+      "sha256": "51c55723689334404da76cfb604e19b47671af76ff0eb490f5062d69711b0ae2"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+/* A uses the OS's optical SF face for Latin and PingFang SC for Chinese.
+   Cover text stays live and uses the same metrics in all three previews. */
+.cover-copy{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:stretch;
+  container-type:inline-size;pointer-events:none;padding-inline:5.1%;
+  --cover-fallback:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --latin:-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,Arial,sans-serif;
+  --cover-face:"PingFang SC",-apple-system,BlinkMacSystemFont,var(--cover-fallback);
+  --weight:600;--tracking:-.025em;
+  font-family:var(--cover-face);font-style:normal;font-synthesis:none;
+  font-optical-sizing:auto;text-align:left;text-shadow:none;-webkit-text-stroke:0;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;text-rendering:optimizeLegibility
+}
+.cover-copy :lang(en){font-family:var(--latin)}
+.cover-copy[data-font="light"]{
+  --cover-face:"Helvetica Neue",var(--cover-fallback);--latin:"Helvetica Neue",Arial,sans-serif;
+  --weight:500;--tracking:-.01em
+}
+.cover-copy[data-font="gothic"]{
+  --cover-face:"Avenir Next","Hiragino Sans GB",var(--cover-fallback);--latin:"Avenir Next",sans-serif;
+  --weight:700;--tracking:-.035em
+}
+.cover-copy[data-font="heiti"]{
+  --cover-face:"Space Grotesk",Space,"Heiti SC",var(--cover-fallback);--latin:"Space Grotesk",Space,sans-serif;
+  --weight:500;--tracking:0em
+}
+.cover-head,.cover-meta{display:flex;align-items:baseline;justify-content:space-between;min-width:0;gap:1.2cqw}
+.cover-head>span,.cover-meta>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover-title{font-weight:var(--weight);letter-spacing:var(--tracking);line-height:1.19}
+.cover-company{font-size:5.3cqw;line-height:1.3;font-weight:var(--weight);letter-spacing:-.01em;flex-shrink:0;max-width:42%}
+.cover-meta{font-size:4.58cqw;font-weight:500;line-height:1.35;margin-top:1.35cqw}
+.cover-english{font-size:4.34cqw;font-weight:550;letter-spacing:.066em;transition:letter-spacing .42s ease}
+.cover-kind{letter-spacing:.005em}
+.cover-copy[data-position="top"]{color:#101b08;padding-top:4.2%}
+.cover-copy[data-position="bottom"]{color:#fff;justify-content:flex-end;padding-bottom:4.2%}
+.cover-copy[data-project="industrial-quote"] .cover-meta{color:#f0f7ff}
+.cover-copy[data-project="industrial-quote"] .cover-english{font-size:4.22cqw}
+.cover-copy[data-project="meeting-correction"]{padding-bottom:5.55%}
+.cover-copy[data-project="meeting-correction"] .cover-meta{color:#f3e3ff}
+.cover-copy[data-position="split"]{padding-top:4%;flex-direction:row;justify-content:space-between;align-items:flex-start;gap:2.6%}
+.cover-copy[data-position="split"] .cover-meta{flex-direction:column;align-items:flex-end;justify-content:center;gap:1cqw;min-height:18.7cqw;margin:0;flex:none;max-width:51%}
+.cover-copy[data-position="split"] .cover-meta>span{max-width:100%}
+.cover-copy[data-project="proofeed"]{color:#e40062}
+.cover-copy[data-project="proofeed"] .cover-title{letter-spacing:-.052em;font-weight:650}
+.cover-copy[data-project="proofeed"] .cover-meta{color:#31212b;font-size:3.94cqw}
+.cover-copy[data-project="proofeed"] .cover-english{font-size:4.22cqw;font-weight:620;letter-spacing:.035em}
+.cover-copy[data-project="woshangquan"]{color:#fffbf0}
+.cover-copy[data-project="woshangquan"] .cover-meta{font-size:3.72cqw}
+.cover-copy[data-project="woshangquan"] .cover-english{font-size:5.35cqw;font-weight:600}
+.cover-copy[data-position="center"]{color:#004978;align-items:center;justify-content:flex-end;padding-bottom:6%}
+.cover-copy[data-position="center"] .cover-head{max-width:100%}
+.cover-copy[data-position="center"] .cover-meta{max-width:100%;font-size:5.2cqw;gap:1.45cqw}
+.cover-copy[data-position="center"] .cover-english{font-size:5.75cqw;letter-spacing:-.027em;font-weight:570}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .poster-stage:not(.dragging) .poster-card:is(:hover,:focus-visible) .cover-copy:not([data-project="zhicun"]) .cover-english{letter-spacing:.095em}
+  .poster-stage:not(.dragging) .poster-card:is(:hover,:focus-visible) .cover-copy[data-project="zhicun"] .cover-english{letter-spacing:0}
+}

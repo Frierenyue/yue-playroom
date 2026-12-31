@@ -51,13 +51,6 @@
 .section-body{font-size:18px;line-height:1.95;white-space:pre-line;overflow-wrap:anywhere;color:var(--article-text)}
 .section-body p{margin:0 0 18px;font:inherit;white-space:normal}
 .section-body p:last-child{margin-bottom:0}
-.implementation-flow{list-style:none;display:grid;gap:28px;margin:0;padding:4px 0 0}
-.implementation-flow li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:16px;position:relative}
-.step-index{padding-top:4px;font:400 14px/1.8 var(--type-display);color:var(--article-muted);font-variant-numeric:tabular-nums}
-.implementation-flow h3{font:500 18px/1.7 var(--article-type);color:var(--article-ink);margin:0 0 6px}
-.implementation-flow li>div>div{font-size:17px;line-height:1.9;color:var(--article-text);white-space:pre-line;overflow-wrap:anywhere}
-.implementation-flow p{margin:0 0 12px;font:inherit;white-space:normal}
-.implementation-flow p:last-child{margin-bottom:0}
 .gallery-section{max-width:none;margin-top:80px}
 .gallery-section h2{max-width:740px;margin-left:auto;margin-right:auto;margin-bottom:28px}
 .article-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}
@@ -103,10 +96,6 @@
   .case-section{margin-top:44px}
   .case-section h2{font-size:23px;margin-bottom:16px}
   .section-body{font-size:17px;line-height:1.9}
-  .implementation-flow{gap:24px}
-  .implementation-flow li{grid-template-columns:24px minmax(0,1fr);gap:10px}
-  .implementation-flow h3{font-size:17px}
-  .implementation-flow li>div>div{font-size:16px}
   .gallery-section{margin-top:56px}
   .article-gallery{grid-template-columns:1fr;gap:24px}
   .gallery-landscape{padding:8px}
